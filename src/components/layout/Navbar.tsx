@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Navbar() {
   const { user, logout, isAuthenticated } = useAuth();
@@ -27,7 +28,7 @@ export function Navbar() {
       <div className="container flex h-16 items-center px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2 mr-6">
           <span className="font-serif text-xl font-bold tracking-tight text-primary">
-            नेपाली Cinema
+            Muv Mandu
           </span>
         </Link>
 
@@ -64,6 +65,8 @@ export function Navbar() {
             <Search className="h-5 w-5" />
             <span className="sr-only">Search</span>
           </Link>
+
+          <ThemeToggle />
 
           {isAuthenticated && user ? (
             <DropdownMenu>

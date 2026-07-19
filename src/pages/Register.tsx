@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   User,
 } from "lucide-react";
-import { ApiErrorLogPanel } from "@/components/ApiErrorLog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -154,7 +153,13 @@ export default function Register() {
         setTimeout(() => setLocation(`/verify-email?email=${encodeURIComponent(email)}`), 700);
       }
     } catch (err: any) {
-      setSubmitError(err.message || "Registration failed. Please try again.");
+      // Map raw backend messages to user-friendly copy
+      const raw: string = err.message || "Registration failed. Please try again.";
+      const friendlyMap: Record<string, string> = {
+        "A user with this email already exists.": "An account with this email already exists. Try logging in.",
+        "user with this email already exists.": "An account with this email already exists. Try logging in.",
+      };
+      setSubmitError(friendlyMap[raw] ?? raw);
     }
   };
 
@@ -241,16 +246,12 @@ export default function Register() {
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-4 flex gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-3"
+                className="mb-4 flex gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-3 items-center"
               >
-                <AlertCircle className="mt-0.5 h-5 w-5 flex-shrink-0 text-destructive" />
-                <div>
-                  <p className="text-sm font-medium text-destructive">Registration Error</p>
-                  <p className="text-sm text-destructive/80">{error || hallerError || submitError}</p>
-                </div>
+                <AlertCircle className="h-4 w-4 flex-shrink-0 text-destructive" />
+                <p className="text-sm text-destructive">{error || hallerError || submitError}</p>
               </motion.div>
             )}
-            <ApiErrorLogPanel />
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-5">
               <div className="grid grid-cols-2 gap-2 rounded-md bg-muted p-1">
@@ -303,7 +304,7 @@ export default function Register() {
                   id="name"
                   type="text"
                   autoComplete="name"
-                  placeholder={isHaller ? "Hall owner full name" : "Bishow Shrestha"}
+                  placeholder={isHaller ? "Hall owner full name" : "enter your full name"}
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);

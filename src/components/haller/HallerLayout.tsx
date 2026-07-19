@@ -8,6 +8,7 @@ import {
   Gauge,
   Lock,
   LogOut,
+  Megaphone,
   Menu,
   Popcorn,
   ScreenShare,
@@ -15,6 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useHallerAuth } from "@/contexts/HallerAuthContext";
 import { hallerAPI } from "@/services/api";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface NavItem {
   label: string;
@@ -30,6 +32,7 @@ const NAV: NavItem[] = [
   { label: "My Halls", href: "/haller/halls", icon: <Building2 className="h-4 w-4" /> },
   { label: "Screens", href: "/haller/screens", icon: <ScreenShare className="h-4 w-4" />, requiresApproval: true },
   { label: "Movie Shows", href: "/haller/shows", icon: <Clapperboard className="h-4 w-4" />, requiresApproval: true },
+  { label: "Advertisements", href: "/haller/advertisements", icon: <Megaphone className="h-4 w-4" />, requiresApproval: true },
 ];
 
 function isActive(location: string, href: string) {
@@ -141,6 +144,7 @@ export function HallerLayout({
             {title && <h1 className="truncate font-serif text-xl font-bold">{title}</h1>}
             {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
           </div>
+          <ThemeToggle />
           {actions}
         </header>
 

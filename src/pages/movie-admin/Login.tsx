@@ -28,29 +28,29 @@ export default function MovieAdminLogin() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-950">
+    <div className="flex min-h-screen items-center justify-center bg-background">
       <div className="w-full max-w-md space-y-8 px-6">
         {/* Logo */}
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-red-600">
-            <Film className="h-7 w-7 text-white" />
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary">
+            <Film className="h-7 w-7 text-primary-foreground" />
           </div>
-          <h1 className="text-2xl font-bold text-white">MuvMandu Admin</h1>
-          <p className="mt-1 text-sm text-zinc-400">Super Admin access only</p>
+          <h1 className="text-2xl font-bold text-foreground">MuvMandu Admin</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Super Admin access only</p>
         </div>
 
         {/* Card */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-8">
-          <div className="mb-6 flex items-center gap-2 text-sm text-zinc-400">
-            <ShieldCheck className="h-4 w-4 text-red-500" />
+        <div className="rounded-xl border bg-card p-8">
+          <div className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
+            <ShieldCheck className="h-4 w-4 text-primary" />
             Restricted panel — authorized administrators only
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-zinc-300">Email</Label>
+              <Label htmlFor="email" className="text-foreground">Email</Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="email"
                   type="email"
@@ -58,15 +58,15 @@ export default function MovieAdminLogin() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="border-zinc-700 bg-zinc-800 pl-10 text-white placeholder:text-zinc-500 focus:border-red-500"
+                  className="border-border bg-muted pl-10 text-foreground placeholder:text-muted-foreground focus:border-primary"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-zinc-300">Password</Label>
+              <Label htmlFor="password" className="text-foreground">Password</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="password"
                   type="password"
@@ -74,13 +74,13 @@ export default function MovieAdminLogin() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="border-zinc-700 bg-zinc-800 pl-10 text-white placeholder:text-zinc-500 focus:border-red-500"
+                  className="border-border bg-muted pl-10 text-foreground placeholder:text-muted-foreground focus:border-primary"
                 />
               </div>
             </div>
 
             {error && (
-              <p className="rounded-md border border-red-800 bg-red-950 px-3 py-2 text-sm text-red-400">
+              <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                 {error}
               </p>
             )}
@@ -88,7 +88,7 @@ export default function MovieAdminLogin() {
             <Button
               type="submit"
               disabled={isLoading}
-              className="w-full bg-red-600 hover:bg-red-700"
+              className="w-full bg-primary hover:bg-primary/90"
             >
               {isLoading ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -100,7 +100,7 @@ export default function MovieAdminLogin() {
           </form>
         </div>
 
-        <p className="text-center text-xs text-zinc-600">
+        <p className="text-center text-xs text-muted-foreground">
           MuvMandu Movie Admin Panel © 2026
         </p>
       </div>

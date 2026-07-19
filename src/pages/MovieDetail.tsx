@@ -1,18 +1,23 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { Layout } from "@/components/layout/Layout";
 import { useMovie } from "@/hooks/useMovies";
 import { RatingStars } from "@/components/movies/RatingStars";
+import { ReviewForm } from "@/components/movies/ReviewForm";
+import { ReviewList } from "@/components/movies/ReviewList";
 import { useLibrary, useMovieRating } from "@/hooks/useLibrary";
+import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { Play, Plus, Check, Film, MapPin, CalendarClock, Heart } from "lucide-react";
+import { Play, Plus, Check, Film, MapPin, CalendarClock, Heart, Loader2, Navigation } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useParams } from "wouter";
-import { catalogAPI } from "@/services/api";
+import { catalogAPI, hallsAPI, type Hall, type Showtime } from "@/services/api";
 import { Seo } from "@/components/Seo";
+import { roundCoordinate } from "@/lib/utils";
 
 const STATUS_LABEL: Record<string, string> = {
   NOW_SHOWING: "Now Showing",
@@ -26,7 +31,7 @@ export default function MovieDetail() {
   const { id } = useParams();
   const { data: movie, isLoading } = useMovie(id || "");
   const { isInWatchlist, isFavorite, toggleWatchlist, toggleFavorite } = useLibrary();
-  const { myRating, rate } = useMovieRating(movie?.numericId);
+  const { reviews, reviewsLoading, myReview, submitReview, submitPending } = useMovieRating(movie?.numericId);
   const [trailerOpen, setTrailerOpen] = useState(false);
 
   // Showtimes for this movie (which halls are screening it).
@@ -35,6 +40,63 @@ export default function MovieDetail() {
     queryFn: () => catalogAPI.movieShowtimes(movie!.numericId),
     enabled: Boolean(movie?.numericId),
   });
+
+  // Nearby-halls: use the user's already-saved profile location first (no
+  // prompt); otherwise offer a button to detect it, matching the same
+  // geolocation pattern already used on the public Halls page.
+  const { user } = useAuth();
+  const [manualLoc, setManualLoc] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const profileLat = user?.profile?.latitude ? Number(user.profile.latitude) : null;
+  const profileLng = user?.profile?.longitude ? Number(user.profile.longitude) : null;
+  const userLoc = manualLoc || (profileLat && profileLng ? { lat: profileLat, lng: profileLng } : null);
+
+  const findNearestHalls = () => {
+    if (!navigator.geolocation) {
+      toast.error("Geolocation is not supported in this browser.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setManualLoc({ lat: roundCoordinate(pos.coords.latitude), lng: roundCoordinate(pos.coords.longitude) });
+        setLocating(false);
+      },
+      () => {
+        toast.error("Allow location permission to find the nearest halls.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 12000 },
+    );
+  };
+
+  // Halls (with distance_km once a location is known) — joined client-side
+  // with showtimes by hall id so each hall's card shows its own address and
+  // its own list of shows for this movie.
+  const { data: allHalls = [] } = useQuery({
+    queryKey: ["movie-detail-halls", userLoc],
+    queryFn: () => hallsAPI.list(userLoc ? { lat: String(userLoc.lat), lng: String(userLoc.lng) } : undefined),
+    enabled: showtimes.length > 0,
+  });
+
+  const hallsShowingMovie = useMemo(() => {
+    if (!showtimes.length) return [];
+    const hallById = new Map(allHalls.map((h) => [h.id, h]));
+    const groups = new Map<number, { hall: Hall | null; hallName: string; shows: Showtime[] }>();
+    for (const show of showtimes) {
+      const existing = groups.get(show.hall);
+      if (existing) {
+        existing.shows.push(show);
+      } else {
+        groups.set(show.hall, { hall: hallById.get(show.hall) ?? null, hallName: show.hall_name || "Hall", shows: [show] });
+      }
+    }
+    return Array.from(groups.values()).sort((a, b) => {
+      const da = a.hall?.distance_km ?? Number.POSITIVE_INFINITY;
+      const db = b.hall?.distance_km ?? Number.POSITIVE_INFINITY;
+      return da - db;
+    });
+  }, [showtimes, allHalls]);
 
   // Pick what to play: a free full movie when released, otherwise the trailer.
   const player = useMemo(() => {
@@ -71,7 +133,6 @@ export default function MovieDetail() {
 
   const handleWatchlist = () => toggleWatchlist(movie.numericId);
   const handleFavorite = () => toggleFavorite(movie.numericId);
-  const handleRate = (rating: number) => rate(rating);
 
   return (
     <Layout>
@@ -218,24 +279,62 @@ export default function MovieDetail() {
 
               {showtimes.length > 0 && (
                 <section>
-                  <h2 className="mb-4 flex items-center gap-2 font-serif text-2xl font-bold">
-                    <MapPin className="h-5 w-5 text-primary" /> Showing at these halls
-                  </h2>
-                  <div className="space-y-2">
-                    {showtimes.map((show) => (
-                      <div key={show.id} className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 text-sm">
-                        <span className="font-medium">{show.hall_name}</span>
-                        <span className="text-muted-foreground">{show.screen_name}</span>
-                        <Badge variant="outline" className="gap-1">
-                          <CalendarClock className="h-3 w-3" /> {show.show_date}
-                        </Badge>
-                        <Badge variant="secondary">{show.start_time.slice(0, 5)}</Badge>
-                        <span className="ml-auto font-medium text-primary">Rs. {Number(show.ticket_price)}</span>
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="flex items-center gap-2 font-serif text-2xl font-bold">
+                      <MapPin className="h-5 w-5 text-primary" /> Showing at these halls
+                    </h2>
+                    {!userLoc && (
+                      <Button variant="outline" size="sm" onClick={findNearestHalls} disabled={locating}>
+                        {locating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Navigation className="mr-2 h-4 w-4" />}
+                        Find nearest halls
+                      </Button>
+                    )}
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {hallsShowingMovie.map((group) => (
+                      <div key={group.hall?.id ?? group.hallName} className="rounded-lg border bg-card p-4">
+                        {/* Hall details */}
+                        <div className="mb-3 border-b pb-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="font-serif text-base font-bold">{group.hall?.name ?? group.hallName}</h3>
+                            {group.hall?.distance_km != null && (
+                              <Badge variant="secondary" className="shrink-0 gap-1">
+                                <Navigation className="h-3 w-3" /> {group.hall.distance_km} km
+                              </Badge>
+                            )}
+                          </div>
+                          {group.hall && (
+                            <p className="mt-1 flex items-start gap-1 text-sm text-muted-foreground">
+                              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                              {group.hall.address}, {group.hall.city}
+                            </p>
+                          )}
+                        </div>
+                        {/* Movie shows */}
+                        <div className="space-y-2">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Movie shows</p>
+                          {group.shows.map((show) => (
+                            <div key={show.id} className="flex flex-wrap items-center gap-2 text-sm">
+                              <Badge variant="outline" className="gap-1">
+                                <CalendarClock className="h-3 w-3" /> {show.show_date}
+                              </Badge>
+                              <Badge variant="secondary">{show.start_time.slice(0, 5)}</Badge>
+                              <span className="ml-auto font-medium text-primary">Rs. {Number(show.ticket_price)}</span>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ))}
                   </div>
                 </section>
               )}
+
+              <section>
+                <h2 className="mb-4 flex items-center gap-2 font-serif text-2xl font-bold">
+                  Reviews
+                </h2>
+                <ReviewList reviews={reviews} loading={reviewsLoading} />
+              </section>
             </div>
 
             <div className="space-y-8">
@@ -248,11 +347,8 @@ export default function MovieDetail() {
                     <p className="text-sm text-muted-foreground mt-1">{movie.votes.toLocaleString()} votes</p>
                   </div>
                 </div>
-                
-                <div className="border-t pt-4">
-                  <p className="text-sm font-medium mb-2">Your Rating</p>
-                  <RatingStars rating={myRating} interactive onRate={handleRate} />
-                </div>
+
+                <ReviewForm myReview={myReview} submitReview={submitReview} submitPending={submitPending} />
               </div>
             </div>
           </div>

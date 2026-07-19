@@ -109,12 +109,12 @@ export function AdminSubCategories() {
 
   const ParentSelector = (
     <div className="space-y-1">
-      <Label className="text-xs text-zinc-400">Category *</Label>
+      <Label className="text-xs text-muted-foreground">Category *</Label>
       <Select value={categoryId} onValueChange={setCategoryId}>
-        <SelectTrigger className="border-zinc-700 bg-zinc-800 text-white">
+        <SelectTrigger className="border-border bg-muted text-foreground">
           <SelectValue placeholder="Select category" />
         </SelectTrigger>
-        <SelectContent className="border-zinc-700 bg-zinc-900">
+        <SelectContent className="border-border bg-card">
           {categories.map((c) => (
             <SelectItem key={c.id} value={String(c.id)}>{c.name}</SelectItem>
           ))}

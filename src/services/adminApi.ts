@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from "axios";
 
-const ADMIN_API_BASE = (import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1") + "/movie-admin";
+const API_BASE_URL = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:8000/api/v1`;
+const ADMIN_API_BASE = API_BASE_URL + "/movie-admin";
 
 const adminClient: AxiosInstance = axios.create({
   baseURL: ADMIN_API_BASE,
@@ -31,8 +32,17 @@ adminClient.interceptors.response.use(
           window.location.href = "/movie-admin/login";
           return Promise.reject(error);
         }
-        const res = await axios.post(`${ADMIN_API_BASE}/auth/token/refresh/`, { refresh });
+        // Admin login issues standard SimpleJWT tokens against the shared
+        // accounts.User table, so refresh must hit the generic auth endpoint —
+        // movie_admin/urls.py has no auth/token/refresh/ route of its own.
+        const res = await axios.post(`${API_BASE_URL}/auth/token/refresh/`, { refresh });
         localStorage.setItem(ADMIN_TOKEN_KEY, res.data.access);
+        // ROTATE_REFRESH_TOKENS + BLACKLIST_AFTER_ROTATION are enabled server-side,
+        // so the old refresh token is now invalid — persist the new one too, or the
+        // next 401 will fail permanently instead of refreshing again.
+        if (res.data.refresh) {
+          localStorage.setItem(ADMIN_REFRESH_KEY, res.data.refresh);
+        }
         original.headers.Authorization = `Bearer ${res.data.access}`;
         return adminClient(original);
       } catch {

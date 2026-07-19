@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useLocation } from "wouter";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Film, Loader2, Sparkles } from "lucide-react";
-import { ApiErrorLogPanel } from "@/components/ApiErrorLog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -334,14 +333,11 @@ export default function Onboarding() {
         </div>
 
         {error && (
-          <div className="mb-4 flex gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-3">
-            <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
-            <p className="text-sm font-medium text-destructive">{error}</p>
+          <div className="mb-4 flex gap-3 rounded-md border border-destructive/30 bg-destructive/10 p-3 items-center">
+            <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
+            <p className="text-sm text-destructive">{error}</p>
           </div>
         )}
-        <div className="mb-4">
-          <ApiErrorLogPanel />
-        </div>
 
         <main className="rounded-lg border bg-card p-5 shadow-sm md:p-7">
           {step === 0 && (

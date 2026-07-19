@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 /** Small shared form controls used across the haller dashboard pages. */
 
@@ -9,17 +10,31 @@ export function Field({
   onChange,
   placeholder,
   type = "text",
+  required,
+  error,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   placeholder?: string;
   type?: string;
+  required?: boolean;
+  error?: string;
 }) {
   return (
     <div className="space-y-1.5">
-      <Label>{label}</Label>
-      <Input type={type} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
+      <Label>
+        {label} {required && <span className="text-primary">*</span>}
+      </Label>
+      <Input
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={Boolean(error)}
+        className={cn(error && "border-destructive focus-visible:ring-destructive")}
+      />
+      {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }

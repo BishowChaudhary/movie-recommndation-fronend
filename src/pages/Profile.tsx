@@ -36,6 +36,7 @@ import {
 } from "@/services/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLibrary } from "@/hooks/useLibrary";
+import { roundCoordinate } from "@/lib/utils";
 
 const STATUS_OPTIONS: Array<{ value: PlaylistStatus; label: string }> = [
   { value: "TO_WATCH", label: "Herna baki" },
@@ -192,8 +193,8 @@ export default function Profile() {
       (position) => {
         setDetecting(false);
         profileMutation.mutate({
-          latitude: String(position.coords.latitude),
-          longitude: String(position.coords.longitude),
+          latitude: String(roundCoordinate(position.coords.latitude)),
+          longitude: String(roundCoordinate(position.coords.longitude)),
           city,
           district,
           province,

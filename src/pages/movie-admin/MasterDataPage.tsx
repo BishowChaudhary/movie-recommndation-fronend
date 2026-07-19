@@ -72,23 +72,23 @@ export function MasterDataPage<T extends { id: number; name: string; is_active?:
     fields.map((f) =>
       f.type === "textarea" ? (
         <div key={f.key} className="space-y-1">
-          <Label className="text-xs text-zinc-400">{f.label}</Label>
+          <Label className="text-xs text-muted-foreground">{f.label}</Label>
           <Textarea
             rows={2}
             value={(data as Record<string, string>)[f.key] ?? ""}
             onChange={(e) => onChange(f.key, e.target.value)}
             placeholder={f.placeholder}
-            className="border-zinc-700 bg-zinc-800 text-sm text-white"
+            className="border-border bg-muted text-sm text-foreground"
           />
         </div>
       ) : (
         <div key={f.key} className="space-y-1">
-          <Label className="text-xs text-zinc-400">{f.label}</Label>
+          <Label className="text-xs text-muted-foreground">{f.label}</Label>
           <Input
             value={(data as Record<string, string>)[f.key] ?? ""}
             onChange={(e) => onChange(f.key, e.target.value)}
             placeholder={f.placeholder}
-            className="border-zinc-700 bg-zinc-800 text-sm text-white"
+            className="border-border bg-muted text-sm text-foreground"
           />
         </div>
       ),
@@ -99,38 +99,38 @@ export function MasterDataPage<T extends { id: number; name: string; is_active?:
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-white">{title}</h1>
-            <p className="text-sm text-zinc-500">{items.length} items</p>
+            <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+            <p className="text-sm text-muted-foreground">{items.length} items</p>
           </div>
           <Button onClick={() => { setAdding(true); setDraft({}); }}
-            className="bg-red-600 hover:bg-red-700">
+            className="bg-primary hover:bg-primary/90">
             <Plus className="mr-2 h-4 w-4" /> Add {title}
           </Button>
         </div>
 
         {/* Add form */}
         {adding && (
-          <div className="rounded-xl border border-zinc-700 bg-zinc-900 p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-white">New {title}</h3>
+          <div className="rounded-xl border bg-card p-5 space-y-4">
+            <h3 className="text-sm font-semibold text-foreground">New {title}</h3>
             {parentSelector}
             <div className="space-y-1">
-              <Label className="text-xs text-zinc-400">Name *</Label>
+              <Label className="text-xs text-muted-foreground">Name *</Label>
               <Input
                 value={(draft as Record<string, string>).name ?? ""}
                 onChange={(e) => setDraft((p) => ({ ...p, name: e.target.value } as Partial<T>))}
-                className="border-zinc-700 bg-zinc-800 text-white"
+                className="border-border bg-muted text-foreground"
                 placeholder={`${title} name...`}
               />
             </div>
             {renderFields(draft, (k, v) => setDraft((p) => ({ ...p, [k]: v } as Partial<T>)))}
             <div className="flex gap-3">
-              <Button size="sm" className="bg-red-600 hover:bg-red-700"
+              <Button size="sm" className="bg-primary hover:bg-primary/90"
                 disabled={createMut.isPending || !(draft as Record<string, string>).name}
                 onClick={() => createMut.mutate()}>
                 {createMut.isPending ? <Loader2 className="mr-2 h-3 w-3 animate-spin" /> : <Save className="mr-2 h-3 w-3" />}
                 Save
               </Button>
-              <Button size="sm" variant="ghost" className="text-zinc-400"
+              <Button size="sm" variant="ghost" className="text-muted-foreground"
                 onClick={() => setAdding(false)}>
                 <X className="mr-2 h-3 w-3" /> Cancel
               </Button>
@@ -139,52 +139,52 @@ export function MasterDataPage<T extends { id: number; name: string; is_active?:
         )}
 
         {/* List */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
-              <Loader2 className="h-6 w-6 animate-spin text-red-500" />
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>
           ) : items.length === 0 ? (
-            <div className="py-12 text-center text-zinc-500">
+            <div className="py-12 text-center text-muted-foreground">
               No {title.toLowerCase()} yet. Click "Add {title}" to get started.
             </div>
           ) : (
             <table className="w-full text-sm">
-              <thead className="border-b border-zinc-800 bg-zinc-950">
+              <thead className="border-b bg-background">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase text-zinc-500">Name</th>
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase text-muted-foreground">Name</th>
                   {fields.filter((f) => f.type !== "textarea").map((f) => (
-                    <th key={f.key} className="hidden px-4 py-3 text-left text-xs font-medium uppercase text-zinc-500 md:table-cell">
+                    <th key={f.key} className="hidden px-4 py-3 text-left text-xs font-medium uppercase text-muted-foreground md:table-cell">
                       {f.label}
                     </th>
                   ))}
-                  <th className="px-4 py-3 text-center text-xs font-medium uppercase text-zinc-500">Active</th>
-                  <th className="px-4 py-3 text-right text-xs font-medium uppercase text-zinc-500">Actions</th>
+                  <th className="px-4 py-3 text-center text-xs font-medium uppercase text-muted-foreground">Active</th>
+                  <th className="px-4 py-3 text-right text-xs font-medium uppercase text-muted-foreground">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800">
+              <tbody className="divide-y divide-border">
                 {items.map((item) => {
                   const isEditing = (editing as T | null)?.id === item.id;
                   return (
-                    <tr key={item.id} className="hover:bg-zinc-800/40">
+                    <tr key={item.id} className="hover:bg-muted/40">
                       <td className="px-4 py-3">
                         {isEditing ? (
                           <Input
                             value={(editing as Record<string, string>).name ?? ""}
                             onChange={(e) => setEditing((p) => ({ ...p!, name: e.target.value } as Partial<T>))}
-                            className="h-7 border-zinc-700 bg-zinc-800 text-white text-sm"
+                            className="h-7 border-border bg-muted text-foreground text-sm"
                           />
                         ) : (
-                          <span className="font-medium text-white">{item.name}</span>
+                          <span className="font-medium text-foreground">{item.name}</span>
                         )}
                       </td>
                       {fields.filter((f) => f.type !== "textarea").map((f) => (
-                        <td key={f.key} className="hidden px-4 py-3 text-zinc-400 md:table-cell">
+                        <td key={f.key} className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                           {isEditing ? (
                             <Input
                               value={(editing as Record<string, string>)[f.key] ?? ""}
                               onChange={(e) => setEditing((p) => ({ ...p!, [f.key]: e.target.value } as Partial<T>))}
-                              className="h-7 border-zinc-700 bg-zinc-800 text-white text-sm"
+                              className="h-7 border-border bg-muted text-foreground text-sm"
                             />
                           ) : (
                             (item as Record<string, string>)[f.key] ?? "—"
@@ -198,7 +198,7 @@ export function MasterDataPage<T extends { id: number; name: string; is_active?:
                             onCheckedChange={(v) => setEditing((p) => ({ ...p!, is_active: v } as Partial<T>))}
                           />
                         ) : (
-                          <Badge className={item.is_active !== false ? "bg-green-900 text-green-300" : "bg-zinc-800 text-zinc-500"}>
+                          <Badge className={item.is_active !== false ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300" : "bg-muted text-muted-foreground"}>
                             {item.is_active !== false ? "Active" : "Inactive"}
                           </Badge>
                         )}
@@ -207,11 +207,11 @@ export function MasterDataPage<T extends { id: number; name: string; is_active?:
                         <div className="flex items-center justify-end gap-1">
                           {isEditing ? (
                             <>
-                              <Button size="sm" className="h-7 bg-red-600 hover:bg-red-700 text-xs"
+                              <Button size="sm" className="h-7 bg-primary hover:bg-primary/90 text-xs"
                                 disabled={updateMut.isPending} onClick={() => updateMut.mutate()}>
                                 {updateMut.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
                               </Button>
-                              <Button size="sm" variant="ghost" className="h-7 text-zinc-400"
+                              <Button size="sm" variant="ghost" className="h-7 text-muted-foreground"
                                 onClick={() => setEditing(null)}>
                                 <X className="h-3 w-3" />
                               </Button>
@@ -219,12 +219,12 @@ export function MasterDataPage<T extends { id: number; name: string; is_active?:
                           ) : (
                             <>
                               <button onClick={() => setEditing({ ...item } as Partial<T>)}
-                                className="rounded p-1.5 text-zinc-500 hover:text-blue-400 transition-colors">
+                                className="rounded p-1.5 text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 transition-colors">
                                 <Edit className="h-4 w-4" />
                               </button>
                               <button
                                 onClick={() => confirm(`Delete "${item.name}"?`) && deleteMut.mutate(item.id)}
-                                className="rounded p-1.5 text-zinc-500 hover:text-red-400 transition-colors">
+                                className="rounded p-1.5 text-muted-foreground hover:text-destructive transition-colors">
                                 <Trash2 className="h-4 w-4" />
                               </button>
                             </>

@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { mapsAPI, type PlaceSuggestion } from "@/services/api";
+import { roundCoordinate } from "@/lib/utils";
 
 /** Everything the hall form needs once a place is chosen. */
 export interface ResolvedPlace {
@@ -131,7 +132,9 @@ export function LocationSearch({
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         setLocating(false);
-        await resolveAndEmit(pos.coords.latitude, pos.coords.longitude, { name: "My location" });
+        await resolveAndEmit(roundCoordinate(pos.coords.latitude), roundCoordinate(pos.coords.longitude), {
+          name: "My location",
+        });
         toast.success("Location detected.");
       },
       () => {

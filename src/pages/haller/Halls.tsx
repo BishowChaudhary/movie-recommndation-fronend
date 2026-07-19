@@ -26,6 +26,7 @@ import {
   type HallScreen,
   type HallWritePayload,
 } from "@/services/api";
+import { roundCoordinate } from "@/lib/utils";
 
 interface HallForm {
   name: string;
@@ -46,11 +47,21 @@ const EMPTY: HallForm = {
   province: "", latitude: "", longitude: "", google_place_id: "", description: "",
 };
 
+// Accepts Nepali mobile (10 digits starting with 9) and landline numbers
+// (with a +977 country code and area code, e.g. "+977-1-4432020") — matches
+// the backend's phone_validator so existing hall records with landline
+// numbers can still be edited/saved without tripping validation.
+const PHONE_PATTERN = /^\+?[\d\s-]{7,20}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type FieldErrors = Partial<Record<keyof HallForm, string>>;
+
 export default function HallerHalls() {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<HallForm>(EMPTY);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverPreview, setCoverPreview] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -80,6 +91,7 @@ export default function HallerHalls() {
     setCoverPreview(null);
     if (fileRef.current) fileRef.current.value = "";
     setError(null);
+    setFieldErrors({});
   };
 
   const saveMutation = useMutation({
@@ -102,7 +114,23 @@ export default function HallerHalls() {
     onError: (err) => toast.error(extractApiErrorMessage(err)),
   });
 
-  const set = (key: keyof HallForm) => (value: string) => setForm((prev) => ({ ...prev, [key]: value }));
+  const set = (key: keyof HallForm) => (value: string) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+    setFieldErrors((prev) => (prev[key] ? { ...prev, [key]: undefined } : prev));
+  };
+
+  const validate = (): FieldErrors => {
+    const errors: FieldErrors = {};
+    if (form.name.trim().length < 2) errors.name = "Enter the hall's name.";
+    if (!PHONE_PATTERN.test(form.phone.trim())) errors.phone = "Enter a valid phone number (e.g. 98XXXXXXXX or +977-1-XXXXXXX).";
+    if (!EMAIL_PATTERN.test(form.email.trim())) errors.email = "Enter a valid email address.";
+    if (!form.address.trim()) errors.address = "Address is required.";
+    if (!form.city.trim()) errors.city = "City is required.";
+    if (!form.district.trim()) errors.district = "District is required.";
+    if (!form.province.trim()) errors.province = "Province is required.";
+    if (!form.latitude || !form.longitude) errors.latitude = "Pin the hall's location above.";
+    return errors;
+  };
 
   const onResolved = (place: ResolvedPlace) => {
     setForm((prev) => ({
@@ -147,8 +175,10 @@ export default function HallerHalls() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!form.name || !form.phone || !form.address || !form.city || !form.district || !form.province || !form.latitude || !form.longitude) {
-      setError("Name, phone, address, city, district, province and a map location are required.");
+    const errors = validate();
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setError("Please fix the highlighted fields.");
       return;
     }
     saveMutation.mutate({
@@ -159,8 +189,10 @@ export default function HallerHalls() {
       city: form.city,
       district: form.district,
       province: form.province,
-      latitude: form.latitude,
-      longitude: form.longitude,
+      // Defensive: the fields are editable by hand, and a manually typed
+      // coordinate can exceed the backend's 7-decimal-place limit.
+      latitude: String(roundCoordinate(Number(form.latitude))),
+      longitude: String(roundCoordinate(Number(form.longitude))),
       google_place_id: form.google_place_id || null,
       description: form.description,
       total_screens: 1,
@@ -172,84 +204,93 @@ export default function HallerHalls() {
   return (
     <HallerLayout title="My Halls" subtitle="Register halls with location and a cover image">
       <div className="grid gap-6 xl:grid-cols-[minmax(0,420px)_1fr]">
-        {/* Form */}
-        <section className="rounded-xl border bg-card p-5">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-serif text-xl font-bold">
-              <Building2 className="h-5 w-5" />
-              {editingId ? "Edit hall" : "Add hall"}
-            </h2>
-            {editingId && (
-              <Button variant="ghost" size="sm" onClick={resetForm}>
-                <X className="mr-1 h-4 w-4" /> Cancel
-              </Button>
-            )}
-          </div>
-
-          {error && (
-            <div className="mb-4 flex gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-              {error}
+        {/* Form — a haller manages exactly one hall; once they have one, only
+            editing it is offered (no second "add hall" form). */}
+        {!editingId && halls.length >= 1 ? (
+          <section className="rounded-xl border border-dashed bg-card p-6 text-center text-muted-foreground">
+            <Building2 className="mx-auto mb-3 h-8 w-8" />
+            <p className="font-medium text-foreground">You already have a hall</p>
+            <p className="mt-1 text-sm">Each haller account can manage one hall. Edit it from the list to make changes.</p>
+          </section>
+        ) : (
+          <section className="rounded-xl border bg-card p-5">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="flex items-center gap-2 font-serif text-xl font-bold">
+                <Building2 className="h-5 w-5" />
+                {editingId ? "Edit hall" : "Add hall"}
+              </h2>
+              {editingId && (
+                <Button variant="ghost" size="sm" onClick={resetForm}>
+                  <X className="mr-1 h-4 w-4" /> Cancel
+                </Button>
+              )}
             </div>
-          )}
 
-          <form onSubmit={submit} className="space-y-4">
-            {/* Cover image */}
-            <div className="space-y-1.5">
-              <Label>Hall cover image</Label>
-              <div className="flex items-center gap-3">
-                <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
-                  {coverPreview ? (
-                    <img src={coverPreview} alt="cover preview" className="h-full w-full object-cover" />
-                  ) : (
-                    <ImagePlus className="h-6 w-6 text-muted-foreground" />
-                  )}
-                </div>
-                <input ref={fileRef} type="file" accept="image/*" onChange={onPickImage} className="text-sm" />
+            {error && (
+              <div className="mb-4 flex gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                {error}
               </div>
-            </div>
+            )}
 
-            <Field label="Hall name" value={form.name} onChange={set("name")} />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Phone" value={form.phone} onChange={set("phone")} />
-              <Field label="Email" type="email" value={form.email} onChange={set("email")} />
-            </div>
+            <form onSubmit={submit} className="space-y-4">
+              {/* Cover image */}
+              <div className="space-y-1.5">
+                <Label>Hall cover image</Label>
+                <div className="flex items-center gap-3">
+                  <div className="flex h-20 w-28 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted">
+                    {coverPreview ? (
+                      <img src={coverPreview} alt="cover preview" className="h-full w-full object-cover" />
+                    ) : (
+                      <ImagePlus className="h-6 w-6 text-muted-foreground" />
+                    )}
+                  </div>
+                  <input ref={fileRef} type="file" accept="image/*" onChange={onPickImage} className="text-sm" />
+                </div>
+              </div>
 
-            {/* Location search */}
-            <div className="space-y-1.5">
-              <Label>Find location</Label>
-              <LocationSearch
-                onResolved={onResolved}
-                selectedLabel={form.latitude && form.longitude ? `${form.city || "Pinned"} (${form.latitude}, ${form.longitude})` : null}
-              />
-            </div>
+              <Field label="Hall name" value={form.name} onChange={set("name")} required error={fieldErrors.name} />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Phone" value={form.phone} onChange={set("phone")} required error={fieldErrors.phone} placeholder="98XXXXXXXX" />
+                <Field label="Email" type="email" value={form.email} onChange={set("email")} required error={fieldErrors.email} />
+              </div>
 
-            <Field label="Address" value={form.address} onChange={set("address")} />
-            <div className="grid gap-3 sm:grid-cols-3">
-              <Field label="City" value={form.city} onChange={set("city")} />
-              <Field label="District" value={form.district} onChange={set("district")} />
-              <Field label="Province" value={form.province} onChange={set("province")} />
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Latitude" value={form.latitude} onChange={set("latitude")} />
-              <Field label="Longitude" value={form.longitude} onChange={set("longitude")} />
-            </div>
+              {/* Location search */}
+              <div className="space-y-1.5">
+                <Label>Find location</Label>
+                <LocationSearch
+                  onResolved={onResolved}
+                  selectedLabel={form.latitude && form.longitude ? `${form.city || "Pinned"} (${form.latitude}, ${form.longitude})` : null}
+                />
+              </div>
 
-            <div className="space-y-1.5">
-              <Label>Description</Label>
-              <Textarea
-                value={form.description}
-                onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
-                placeholder="Facilities, parking, sound system…"
-              />
-            </div>
+              <Field label="Address" value={form.address} onChange={set("address")} required error={fieldErrors.address} />
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field label="City" value={form.city} onChange={set("city")} required error={fieldErrors.city} />
+                <Field label="District" value={form.district} onChange={set("district")} required error={fieldErrors.district} />
+                <Field label="Province" value={form.province} onChange={set("province")} required error={fieldErrors.province} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Latitude" value={form.latitude} onChange={set("latitude")} error={fieldErrors.latitude} />
+                <Field label="Longitude" value={form.longitude} onChange={set("longitude")} />
+              </div>
 
-            <Button type="submit" disabled={saveMutation.isPending} className="w-full">
-              {saveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-              {editingId ? "Save changes" : "Submit hall"}
-            </Button>
-          </form>
-        </section>
+              <div className="space-y-1.5">
+                <Label>Description</Label>
+                <Textarea
+                  value={form.description}
+                  onChange={(e) => setForm((prev) => ({ ...prev, description: e.target.value }))}
+                  placeholder="Facilities, parking, sound system…"
+                />
+              </div>
+
+              <Button type="submit" disabled={saveMutation.isPending} className="w-full">
+                {saveMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+                {editingId ? "Save changes" : "Submit hall"}
+              </Button>
+            </form>
+          </section>
+        )}
 
         {/* List */}
         <section>

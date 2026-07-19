@@ -3,8 +3,17 @@ import { Movie } from "@/data/movies";
 import { MovieCard } from "./MovieCard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MovieClickSource } from "@/services/api";
 
-export function MovieCarousel({ movies, title }: { movies: Movie[]; title?: string }) {
+export function MovieCarousel({
+  movies,
+  title,
+  source = "homepage",
+}: {
+  movies: Movie[];
+  title?: string;
+  source?: MovieClickSource;
+}) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: "left" | "right") => {
@@ -40,7 +49,7 @@ export function MovieCarousel({ movies, title }: { movies: Movie[]; title?: stri
       >
         {movies.map((movie) => (
           <div key={movie.id} className="min-w-[140px] max-w-[140px] md:min-w-[180px] md:max-w-[180px] snap-start shrink-0">
-            <MovieCard movie={movie} />
+            <MovieCard movie={movie} source={source} />
           </div>
         ))}
       </div>

@@ -39,7 +39,7 @@ export default function Decades() {
                   <p className="text-muted-foreground mb-6">{decade.desc}</p>
                   
                   {decadeMovies.length > 0 ? (
-                    <MovieCarousel movies={decadeMovies} />
+                    <MovieCarousel movies={decadeMovies} source="genre_page" />
                   ) : (
                     <p className="text-sm text-muted-foreground italic">Curating titles...</p>
                   )}

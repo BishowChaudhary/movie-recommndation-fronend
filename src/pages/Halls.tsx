@@ -7,11 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Search, MapPin, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { hallsAPI } from "@/services/api";
+import { hallsAPI, mapsAPI } from "@/services/api";
 import { mapApiHall } from "@/lib/movieMappers";
 import { Seo } from "@/components/Seo";
+import { useAuth } from "@/contexts/AuthContext";
+import { roundCoordinate } from "@/lib/utils";
 
 export default function Halls() {
+  const { isAuthenticated } = useAuth();
   const [search, setSearch] = useState("");
   const [userLoc, setUserLoc] = useState<{ lat: number; lng: number } | null>(null);
   const [locating, setLocating] = useState(false);
@@ -37,9 +40,17 @@ export default function Halls() {
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setUserLoc({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        const latitude = roundCoordinate(pos.coords.latitude);
+        const longitude = roundCoordinate(pos.coords.longitude);
+        setUserLoc({ lat: latitude, lng: longitude });
         setLocating(false);
         toast.success("Showing halls nearest to you.");
+        // Opportunistically save location for recommendation proximity
+        // scoring, using the permission the user already just granted here
+        // — no separate prompt anywhere else in the app.
+        if (isAuthenticated) {
+          mapsAPI.saveUserLocation(latitude, longitude).catch(() => {});
+        }
       },
       () => {
         toast.error("Allow location permission to find halls near you.");

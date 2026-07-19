@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/contexts/AuthContext";
 import type { AuthUser } from "@/contexts/AuthContext";
-import { ApiErrorLogPanel } from "@/components/ApiErrorLog";
 import { clearApiErrorLogs } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +17,7 @@ export default function Login() {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const nextPath = (authUser: AuthUser) => {
+    if (authUser.role === "HALL_OWNER") return "/haller";
     if (authUser.role === "SUPER_ADMIN") return "/admin";
     return authUser.onboarding_completed ? "/" : "/onboarding";
   };
@@ -26,7 +26,6 @@ export default function Login() {
     document.title = "Sign In - Nepali Cinema";
     // Only redirect if authenticated and have user data
     if (isAuthenticated && user) {
-      console.log("✅ User authenticated, redirecting to:", nextPath(user));
       setLocation(nextPath(user));
     }
   }, [isAuthenticated, user, setLocation]);
@@ -42,21 +41,16 @@ export default function Login() {
     }
 
     try {
-      console.log("🔄 Attempting login for:", email);
       const authUser = await login(email, password);
-      console.log("✅ Login successful for:", authUser.email);
       setLocation(nextPath(authUser));
     } catch (err: any) {
-      console.error("❌ Login error:", err);
-      
       // Check for email verification requirement
       const detail = err?.response?.data?.detail;
       const errorData = err?.response?.data || {};
       const verificationCode = detail?.code || errorData?.code || detail;
       const verificationEmail = detail?.email || errorData?.email || email;
-      
+
       if (verificationCode === "EMAIL_VERIFICATION_REQUIRED" || errorData?.message?.includes("verification")) {
-        console.log("📧 Redirecting to email verification");
         clearError();
         setSubmitError(null);
         clearApiErrorLogs();
@@ -66,8 +60,14 @@ export default function Login() {
       }
       
       // Display error to user
-      const errorMsg = err.message || errorData?.message || errorData?.detail || "Login failed. Please try again.";
-      console.error("Error message:", errorMsg);
+      const rawMsg = err.message || errorData?.message || errorData?.detail || "Login failed. Please try again.";
+      // Map raw backend messages to user-friendly copy
+      const friendlyMap: Record<string, string> = {
+        "No active account found with the given credentials": "Incorrect email or password. Please try again.",
+        "No active account found with the given credentials.": "Incorrect email or password. Please try again.",
+        "Unable to log in with provided credentials.": "Incorrect email or password. Please try again.",
+      };
+      const errorMsg = friendlyMap[rawMsg] ?? rawMsg;
       setSubmitError(errorMsg);
     }
   };
@@ -98,17 +98,12 @@ export default function Login() {
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-6 p-4 bg-destructive/10 border border-destructive/30 rounded-lg flex gap-3"
+            className="mb-6 p-3 bg-destructive/10 border border-destructive/30 rounded-lg flex gap-3 items-center"
           >
-            <AlertCircle className="h-5 w-5 text-destructive flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-destructive text-sm font-medium">Login Error</p>
-              <p className="text-destructive/80 text-sm">{error || submitError}</p>
-            </div>
+            <AlertCircle className="h-4 w-4 text-destructive flex-shrink-0" />
+            <p className="text-destructive text-sm">{error || submitError}</p>
           </motion.div>
         )}
-        <ApiErrorLogPanel />
-        
         
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">

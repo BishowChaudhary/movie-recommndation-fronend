@@ -16,11 +16,11 @@ import {
 import { extractApiErrorMessage } from "@/services/api";
 
 const STATUS_COLORS: Record<string, string> = {
-  DRAFT: "bg-zinc-800 text-zinc-400",
-  UPCOMING: "bg-blue-900 text-blue-300",
-  NOW_SHOWING: "bg-green-900 text-green-300",
-  RELEASED: "bg-emerald-900 text-emerald-300",
-  ARCHIVED: "bg-zinc-800 text-zinc-500",
+  DRAFT: "bg-muted text-muted-foreground",
+  UPCOMING: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
+  NOW_SHOWING: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+  RELEASED: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300",
+  ARCHIVED: "bg-muted text-muted-foreground",
 };
 
 export default function AdminMovies() {
@@ -66,11 +66,11 @@ export default function AdminMovies() {
         {/* Header */}
         <div className="flex flex-wrap items-center gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">Movies</h1>
-            <p className="text-sm text-zinc-500">{data?.count ?? 0} total movies</p>
+            <h1 className="text-2xl font-bold text-foreground">Movies</h1>
+            <p className="text-sm text-muted-foreground">{data?.count ?? 0} total movies</p>
           </div>
           <div className="ml-auto">
-            <Button asChild className="bg-red-600 hover:bg-red-700">
+            <Button asChild className="bg-primary hover:bg-primary/90">
               <Link href="/movie-admin/movies/create">
                 <Plus className="mr-2 h-4 w-4" /> Add Movie
               </Link>
@@ -81,20 +81,20 @@ export default function AdminMovies() {
         {/* Filters */}
         <div className="flex flex-wrap gap-3">
           <div className="relative flex-1 min-w-48">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Search movies..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="border-zinc-700 bg-zinc-900 pl-9 text-white placeholder:text-zinc-500"
+              className="border-border bg-card pl-9 text-foreground placeholder:text-muted-foreground"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-40 border-zinc-700 bg-zinc-900 text-white">
-              <Filter className="mr-2 h-4 w-4 text-zinc-500" />
+            <SelectTrigger className="w-40 border-border bg-card text-foreground">
+              <Filter className="mr-2 h-4 w-4 text-muted-foreground" />
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="border-zinc-700 bg-zinc-900">
+            <SelectContent className="border-border bg-card">
               <SelectItem value="all">All Status</SelectItem>
               <SelectItem value="DRAFT">Draft</SelectItem>
               <SelectItem value="UPCOMING">Upcoming</SelectItem>
@@ -106,46 +106,46 @@ export default function AdminMovies() {
         </div>
 
         {/* Table */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           {isLoading ? (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-6 w-6 animate-spin text-red-500" />
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
             </div>
           ) : movies.length === 0 ? (
-            <div className="flex flex-col items-center justify-center gap-3 py-16 text-zinc-500">
+            <div className="flex flex-col items-center justify-center gap-3 py-16 text-muted-foreground">
               <Film className="h-10 w-10" />
               <p>No movies found</p>
-              <Button asChild variant="outline" size="sm" className="border-zinc-700">
+              <Button asChild variant="outline" size="sm" className="border-border">
                 <Link href="/movie-admin/movies/create">Add your first movie</Link>
               </Button>
             </div>
           ) : (
             <table className="w-full text-sm">
-              <thead className="border-b border-zinc-800 bg-zinc-950">
+              <thead className="border-b bg-background">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Movie
                   </th>
-                  <th className="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-500 md:table-cell">
+                  <th className="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground md:table-cell">
                     Language
                   </th>
-                  <th className="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-500 lg:table-cell">
+                  <th className="hidden px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground lg:table-cell">
                     Release
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Status
                   </th>
-                  <th className="hidden px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-zinc-500 sm:table-cell">
+                  <th className="hidden px-4 py-3 text-center text-xs font-medium uppercase tracking-wider text-muted-foreground sm:table-cell">
                     Rating
                   </th>
-                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-zinc-500">
+                  <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800">
+              <tbody className="divide-y divide-border">
                 {movies.map((movie) => (
-                  <tr key={movie.id} className="hover:bg-zinc-800/50 transition-colors">
+                  <tr key={movie.id} className="hover:bg-muted/50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         {movie.poster ? (
@@ -155,20 +155,20 @@ export default function AdminMovies() {
                             className="h-10 w-8 rounded object-cover"
                           />
                         ) : (
-                          <div className="flex h-10 w-8 items-center justify-center rounded bg-zinc-800">
-                            <Film className="h-4 w-4 text-zinc-600" />
+                          <div className="flex h-10 w-8 items-center justify-center rounded bg-muted">
+                            <Film className="h-4 w-4 text-muted-foreground" />
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-white">{movie.name}</p>
-                          <p className="text-xs text-zinc-500">{movie.cast_count ?? 0} cast members</p>
+                          <p className="font-medium text-foreground">{movie.name}</p>
+                          <p className="text-xs text-muted-foreground">{movie.cast_count ?? 0} cast members</p>
                         </div>
                       </div>
                     </td>
-                    <td className="hidden px-4 py-3 text-zinc-400 md:table-cell">
+                    <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
                       {movie.language}
                     </td>
-                    <td className="hidden px-4 py-3 text-zinc-400 lg:table-cell">
+                    <td className="hidden px-4 py-3 text-muted-foreground lg:table-cell">
                       {movie.release_date}
                     </td>
                     <td className="px-4 py-3">
@@ -177,7 +177,7 @@ export default function AdminMovies() {
                       </Badge>
                     </td>
                     <td className="hidden px-4 py-3 text-center sm:table-cell">
-                      <span className="flex items-center justify-center gap-1 text-yellow-400">
+                      <span className="flex items-center justify-center gap-1 text-yellow-600 dark:text-yellow-400">
                         <Star className="h-3 w-3 fill-current" />
                         {movie.average_rating}
                       </span>
@@ -188,7 +188,7 @@ export default function AdminMovies() {
                           onClick={() => toggleFeatured.mutate(movie.id)}
                           title="Toggle Featured"
                           className={`rounded p-1.5 transition-colors ${
-                            movie.is_featured ? "text-yellow-400" : "text-zinc-600 hover:text-yellow-400"
+                            movie.is_featured ? "text-yellow-600 dark:text-yellow-400" : "text-muted-foreground hover:text-yellow-600 dark:hover:text-yellow-400"
                           }`}
                         >
                           <Star className="h-4 w-4" />
@@ -197,14 +197,14 @@ export default function AdminMovies() {
                           onClick={() => toggleTrending.mutate(movie.id)}
                           title="Toggle Trending"
                           className={`rounded p-1.5 transition-colors ${
-                            movie.is_trending ? "text-red-400" : "text-zinc-600 hover:text-red-400"
+                            movie.is_trending ? "text-primary" : "text-muted-foreground hover:text-primary"
                           }`}
                         >
                           <TrendingUp className="h-4 w-4" />
                         </button>
                         <Link
                           href={`/movie-admin/movies/${movie.id}/edit`}
-                          className="rounded p-1.5 text-zinc-500 transition-colors hover:text-blue-400"
+                          className="rounded p-1.5 text-muted-foreground transition-colors hover:text-blue-600 dark:hover:text-blue-400"
                         >
                           <Edit className="h-4 w-4" />
                         </Link>
@@ -213,7 +213,7 @@ export default function AdminMovies() {
                             if (confirm(`Delete "${movie.name}"?`))
                               deleteMutation.mutate(movie.id);
                           }}
-                          className="rounded p-1.5 text-zinc-500 transition-colors hover:text-red-400"
+                          className="rounded p-1.5 text-muted-foreground transition-colors hover:text-destructive"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

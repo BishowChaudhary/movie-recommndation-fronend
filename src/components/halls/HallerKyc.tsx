@@ -52,7 +52,7 @@ const STATUS_META: Record<
     label: "Rejected",
     tone: "border-destructive/40 bg-destructive/10 text-destructive",
     icon: ShieldAlert,
-    blurb: "Your application was rejected. Update your details and resubmit.",
+    blurb: "Your application was rejected. Update your details below and click \"Save & Resubmit\" — this sends it back for review even if you don't change anything.",
   },
   SUSPENDED: {
     label: "Suspended",
@@ -64,9 +64,18 @@ const STATUS_META: Record<
     label: "More info needed",
     tone: "border-blue-500/40 bg-blue-500/10 text-blue-600 dark:text-blue-400",
     icon: AlertCircle,
-    blurb: "The admin needs more information. Update your details and resubmit.",
+    blurb: "The admin needs more information. Update your details below and click \"Save & Resubmit\" — this sends it back for review even if you don't change anything.",
   },
 };
+
+const REQUIRED_FIELDS: (keyof HallerProfilePayload)[] = ["business_name", "business_address", "contact_phone", "pan_number"];
+
+// Nepal PAN numbers are 9 digits. Phone accepts Nepali mobile (10 digits
+// starting with 9) and landline (with +977 country/area code) — matches the
+// backend's shared phone_validator.
+const PAN_PATTERN = /^\d{9}$/;
+const PHONE_PATTERN = /^\+?[\d\s-]{7,20}$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Hall-owner KYC application: business details + document upload, with a live
@@ -154,8 +163,27 @@ export function HallerKyc() {
     event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => setForm((prev) => ({ ...prev, [key]: event.target.value }));
 
+  const missingFields = REQUIRED_FIELDS.filter((key) => !(form[key] || "").trim());
+  const panValue = (form.pan_number || "").trim();
+  const phoneValue = (form.contact_phone || "").trim();
+  const emailValue = (form.contact_email || "").trim();
+  const panError = panValue && !PAN_PATTERN.test(panValue) ? "PAN must be exactly 9 digits." : undefined;
+  const phoneError = phoneValue && !PHONE_PATTERN.test(phoneValue) ? "Enter a valid phone number (e.g. 98XXXXXXXX or +977-1-XXXXXXX)." : undefined;
+  const emailError = emailValue && !EMAIL_PATTERN.test(emailValue) ? "Enter a valid email address." : undefined;
+  const hasFormatErrors = Boolean(panError || phoneError || emailError);
+  const hasDocument = documents.length > 0;
+  const canSubmit = missingFields.length === 0 && hasDocument && !hasFormatErrors;
+
   const handleSave = (event: React.FormEvent) => {
     event.preventDefault();
+    if (!canSubmit) {
+      toast.error(
+        hasFormatErrors
+          ? "Fix the highlighted fields before submitting."
+          : "Fill in business name, address, contact phone, PAN number, and upload at least one document before submitting.",
+      );
+      return;
+    }
     saveMutation.mutate(form);
   };
 
@@ -192,21 +220,30 @@ export function HallerKyc() {
           <form onSubmit={handleSave} className="space-y-4 rounded-lg border bg-card p-5">
             <h3 className="font-serif text-xl font-bold">Business / KYC details</h3>
             <div className="grid gap-3 md:grid-cols-2">
-              <FieldInput label="Business name" value={form.business_name || ""} onChange={set("business_name")} />
-              <FieldInput label="PAN number" value={form.pan_number || ""} onChange={set("pan_number")} />
+              <FieldInput label="Business name" value={form.business_name || ""} onChange={set("business_name")} required />
+              <FieldInput label="PAN number" value={form.pan_number || ""} onChange={set("pan_number")} required error={panError} />
               <FieldInput label="Registration number" value={form.registration_number || ""} onChange={set("registration_number")} />
-              <FieldInput label="Contact phone" value={form.contact_phone || ""} onChange={set("contact_phone")} />
-              <FieldInput label="Contact email" type="email" value={form.contact_email || ""} onChange={set("contact_email")} />
+              <FieldInput label="Contact phone" value={form.contact_phone || ""} onChange={set("contact_phone")} required error={phoneError} />
+              <FieldInput label="Contact email" type="email" value={form.contact_email || ""} onChange={set("contact_email")} error={emailError} />
               <FieldInput label="Website" value={form.website || ""} onChange={set("website")} />
             </div>
             <div className="space-y-2">
               <Label>Business address</Label>
               <Textarea value={form.business_address || ""} onChange={set("business_address")} placeholder="Street, city, district" />
             </div>
-            <Button type="submit" disabled={saveMutation.isPending}>
-              {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {status === "REJECTED" || status === "NEED_MORE_INFO" ? "Save & resubmit" : "Save application"}
-            </Button>
+            <div className="space-y-2">
+              <Button type="submit" disabled={saveMutation.isPending || !canSubmit}>
+                {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {status === "REJECTED" || status === "NEED_MORE_INFO" ? "Save & Resubmit" : "Submit Application for Review"}
+              </Button>
+              {!canSubmit && (
+                <p className="text-sm text-muted-foreground">
+                  {hasFormatErrors
+                    ? "Fix the highlighted fields above to submit."
+                    : "Fill in business name, address, contact phone, PAN number, and upload at least one document to submit."}
+                </p>
+              )}
+            </div>
           </form>
 
           {/* Document upload */}
@@ -266,7 +303,53 @@ export function HallerKyc() {
           </div>
         </div>
       )}
+
+      {isApproved && (
+        <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+          {/* Read-only business details */}
+          <div className="space-y-4 rounded-lg border bg-card p-5">
+            <h3 className="font-serif text-xl font-bold">Business / KYC details</h3>
+            <div className="grid gap-3 md:grid-cols-2 text-sm">
+              <ReadOnlyField label="Business name" value={profile?.business_name} />
+              <ReadOnlyField label="PAN number" value={profile?.pan_number} />
+              <ReadOnlyField label="Registration number" value={profile?.registration_number} />
+              <ReadOnlyField label="Contact phone" value={profile?.contact_phone} />
+              <ReadOnlyField label="Contact email" value={profile?.contact_email} />
+              <ReadOnlyField label="Website" value={profile?.website} />
+            </div>
+            <ReadOnlyField label="Business address" value={profile?.business_address} />
+          </div>
+
+          {/* Read-only submitted documents */}
+          <div className="space-y-3 rounded-lg border bg-card p-5">
+            <h3 className="font-serif text-xl font-bold">Verification documents</h3>
+            {documents.length === 0 && (
+              <p className="text-sm text-muted-foreground">No documents were on file.</p>
+            )}
+            {documents.map((doc) => (
+              <div key={doc.id} className="flex items-center gap-3 rounded-md border bg-background p-2.5 text-sm">
+                <a href={doc.file} target="_blank" rel="noreferrer" className="flex items-center gap-2 truncate hover:underline">
+                  <FileText className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="truncate">
+                    {DOC_TYPES.find((d) => d.value === doc.doc_type)?.label ?? doc.doc_type}
+                    {doc.description ? ` — ${doc.description}` : ""}
+                  </span>
+                </a>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
+  );
+}
+
+function ReadOnlyField({ label, value }: { label: string; value: string | null | undefined }) {
+  return (
+    <div className="space-y-1">
+      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p>{value?.trim() || <span className="text-muted-foreground">—</span>}</p>
+    </div>
   );
 }
 
@@ -275,16 +358,29 @@ function FieldInput({
   value,
   onChange,
   type = "text",
+  required,
+  error,
 }: {
   label: string;
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   type?: string;
+  required?: boolean;
+  error?: string;
 }) {
   return (
     <div className="space-y-2">
-      <Label>{label}</Label>
-      <Input type={type} value={value} onChange={onChange} />
+      <Label>
+        {label} {required && <span className="text-primary">*</span>}
+      </Label>
+      <Input
+        type={type}
+        value={value}
+        onChange={onChange}
+        aria-invalid={Boolean(error)}
+        className={error ? "border-destructive focus-visible:ring-destructive" : undefined}
+      />
+      {error && <p className="text-xs text-destructive">{error}</p>}
     </div>
   );
 }

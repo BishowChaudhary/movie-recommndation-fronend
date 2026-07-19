@@ -8,14 +8,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NumberField, Select } from "@/pages/haller/_fields";
+import { MovieCombobox } from "@/pages/haller/_movie-combobox";
 import { ApprovalGate } from "@/pages/haller/Screens";
-import { catalogAPI, extractApiErrorMessage, hallerAPI } from "@/services/api";
+import { extractApiErrorMessage, hallerAPI } from "@/services/api";
 
 export default function HallerShows() {
   const queryClient = useQueryClient();
   const [hall, setHall] = useState("");
   const [screen, setScreen] = useState("");
   const [movie, setMovie] = useState("");
+  const [movieLabel, setMovieLabel] = useState("");
   const [showDate, setShowDate] = useState("");
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
@@ -30,7 +32,6 @@ export default function HallerShows() {
   const { data: halls = [] } = useQuery({ queryKey: ["haller-halls"], queryFn: hallerAPI.halls });
   const { data: screens = [] } = useQuery({ queryKey: ["haller-screens"], queryFn: hallerAPI.screens });
   const { data: showtimes = [], isLoading } = useQuery({ queryKey: ["haller-showtimes"], queryFn: hallerAPI.showtimes });
-  const { data: movies = [] } = useQuery({ queryKey: ["haller-movies"], queryFn: () => catalogAPI.movies() });
 
   const isApproved = dashboard?.application_status === "APPROVED";
 
@@ -55,6 +56,7 @@ export default function HallerShows() {
       queryClient.invalidateQueries({ queryKey: ["haller-showtimes"] });
       queryClient.invalidateQueries({ queryKey: ["haller-dashboard"] });
       setMovie("");
+      setMovieLabel("");
       setStartTime("");
       setEndTime("");
       toast.success("Show published");
@@ -127,7 +129,10 @@ export default function HallerShows() {
                 options={screensForHall.map((s) => ({ value: s.id, label: `${s.name} (${s.screen_type})` }))}
               />
             </div>
-            <Select label="Movie" value={movie} onChange={setMovie} options={movies.map((m) => ({ value: m.id, label: m.name }))} />
+            <MovieCombobox
+              selectedLabel={movieLabel}
+              onSelect={(m) => { setMovie(String(m.id)); setMovieLabel(m.name); }}
+            />
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label>Show date</Label>

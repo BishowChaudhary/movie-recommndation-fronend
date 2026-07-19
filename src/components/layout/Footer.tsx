@@ -4,7 +4,7 @@ export function Footer() {
       <div className="container px-4 md:px-6">
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-4">
-            <h3 className="font-serif text-lg font-bold text-primary">नेपाली Cinema</h3>
+            <h3 className="font-serif text-lg font-bold text-primary">Muv Mandu</h3>
             <p className="text-sm text-muted-foreground max-w-xs">
               A love letter to Nepali film. Celebrating the stories, the drama, and the art of Kollywood.
             </p>

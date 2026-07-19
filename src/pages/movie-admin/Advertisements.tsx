@@ -80,10 +80,10 @@ const defaultForm = (): BannerForm => {
 
 const statusBadge = (banner: AdminAdvertisement) => {
   const today = dateOnly(new Date());
-  if (!banner.is_active) return { label: "Paused", className: "bg-zinc-800 text-zinc-400" };
-  if (banner.start_date > today) return { label: "Scheduled", className: "bg-blue-900 text-blue-300" };
-  if (banner.end_date < today) return { label: "Expired", className: "bg-orange-900 text-orange-300" };
-  return { label: "Live", className: "bg-emerald-900 text-emerald-300" };
+  if (!banner.is_active) return { label: "Paused", className: "bg-muted text-muted-foreground" };
+  if (banner.start_date > today) return { label: "Scheduled", className: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300" };
+  if (banner.end_date < today) return { label: "Expired", className: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300" };
+  return { label: "Live", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300" };
 };
 
 const movieLabel = (movie: AdminMovie) => movie.title || movie.title_nepali || `Movie #${movie.id}`;
@@ -232,8 +232,8 @@ export default function AdminAdvertisements() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-start gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">Promotional Banners</h1>
-            <p className="text-sm text-zinc-500">Promote upcoming movies in the home page hero.</p>
+            <h1 className="text-2xl font-bold text-foreground">Promotional Banners</h1>
+            <p className="text-sm text-muted-foreground">Promote upcoming movies in the home page hero.</p>
           </div>
           <div className="ml-auto grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Metric label="Live" value={stats.live} />
@@ -244,30 +244,30 @@ export default function AdminAdvertisements() {
         </div>
 
         <div className="grid gap-6 xl:grid-cols-[430px_1fr]">
-          <section className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <section className="rounded-xl border bg-card p-5">
             <div className="mb-5 flex items-center justify-between gap-3">
               <div>
-                <h2 className="font-semibold text-white">{form.id ? "Edit banner" : "Create banner"}</h2>
-                <p className="text-xs text-zinc-500">Use a wide cinematic image for best results.</p>
+                <h2 className="font-semibold text-foreground">{form.id ? "Edit banner" : "Create banner"}</h2>
+                <p className="text-xs text-muted-foreground">Use a wide cinematic image for best results.</p>
               </div>
               {form.id ? (
-                <Button type="button" variant="outline" size="sm" className="border-zinc-700" onClick={resetForm}>
+                <Button type="button" variant="outline" size="sm" className="border-border" onClick={resetForm}>
                   <X className="mr-2 h-4 w-4" />
                   Cancel
                 </Button>
               ) : (
-                <Megaphone className="h-5 w-5 text-red-500" />
+                <Megaphone className="h-5 w-5 text-primary" />
               )}
             </div>
 
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="space-y-2">
-                <Label className="text-zinc-300">Movie *</Label>
+                <Label className="text-foreground">Movie *</Label>
                 <Select value={form.movie} onValueChange={(movie) => setForm((prev) => ({ ...prev, movie }))}>
-                  <SelectTrigger className="border-zinc-700 bg-zinc-950 text-white">
+                  <SelectTrigger className="border-border bg-background text-foreground">
                     <SelectValue placeholder={loadingMovies ? "Loading movies..." : "Select upcoming movie"} />
                   </SelectTrigger>
-                  <SelectContent className="border-zinc-700 bg-zinc-900">
+                  <SelectContent className="border-border bg-card">
                     {movieOptions.map((movie) => (
                       <SelectItem key={movie.id} value={String(movie.id)}>
                         {movieLabel(movie)} {movie.status === "UPCOMING" ? "(Upcoming)" : `(${movie.status})`}
@@ -278,12 +278,12 @@ export default function AdminAdvertisements() {
               </div>
 
               <div className="space-y-2">
-                <Label className="text-zinc-300">Banner artwork</Label>
-                <div className="aspect-video overflow-hidden rounded-lg border border-zinc-800 bg-zinc-950">
+                <Label className="text-foreground">Banner artwork</Label>
+                <div className="aspect-video overflow-hidden rounded-lg border bg-background">
                   {preview ? (
                     <img src={preview} alt="Banner preview" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full flex-col items-center justify-center gap-2 text-zinc-600">
+                    <div className="flex h-full flex-col items-center justify-center gap-2 text-muted-foreground">
                       <ImagePlus className="h-8 w-8" />
                       <span className="text-xs">Movie cover is used if no banner is uploaded</span>
                     </div>
@@ -293,7 +293,7 @@ export default function AdminAdvertisements() {
                   type="file"
                   accept="image/*"
                   onChange={handleFileChange}
-                  className="border-zinc-700 bg-zinc-950 text-zinc-300 file:text-zinc-200"
+                  className="border-border bg-background text-foreground file:text-foreground"
                 />
               </div>
 
@@ -303,7 +303,7 @@ export default function AdminAdvertisements() {
                     value={form.title}
                     onChange={(event) => setForm((prev) => ({ ...prev, title: event.target.value }))}
                     placeholder="Himal Ko Katha this Friday"
-                    className="border-zinc-700 bg-zinc-950 text-white"
+                    className="border-border bg-background text-foreground"
                   />
                 </Field>
                 <Field label="Subtitle">
@@ -311,7 +311,7 @@ export default function AdminAdvertisements() {
                     value={form.subtitle}
                     onChange={(event) => setForm((prev) => ({ ...prev, subtitle: event.target.value }))}
                     placeholder="Upcoming release"
-                    className="border-zinc-700 bg-zinc-950 text-white"
+                    className="border-border bg-background text-foreground"
                   />
                 </Field>
               </div>
@@ -321,7 +321,7 @@ export default function AdminAdvertisements() {
                   value={form.description}
                   onChange={(event) => setForm((prev) => ({ ...prev, description: event.target.value }))}
                   placeholder="Short promotional copy for the home hero."
-                  className="min-h-24 border-zinc-700 bg-zinc-950 text-white"
+                  className="min-h-24 border-border bg-background text-foreground"
                 />
               </Field>
 
@@ -330,14 +330,14 @@ export default function AdminAdvertisements() {
                   <Input
                     value={form.cta_label}
                     onChange={(event) => setForm((prev) => ({ ...prev, cta_label: event.target.value }))}
-                    className="border-zinc-700 bg-zinc-950 text-white"
+                    className="border-border bg-background text-foreground"
                   />
                 </Field>
                 <Field label="Secondary CTA">
                   <Input
                     value={form.secondary_cta_label}
                     onChange={(event) => setForm((prev) => ({ ...prev, secondary_cta_label: event.target.value }))}
-                    className="border-zinc-700 bg-zinc-950 text-white"
+                    className="border-border bg-background text-foreground"
                   />
                 </Field>
               </div>
@@ -348,7 +348,7 @@ export default function AdminAdvertisements() {
                     type="date"
                     value={form.start_date}
                     onChange={(event) => setForm((prev) => ({ ...prev, start_date: event.target.value }))}
-                    className="border-zinc-700 bg-zinc-950 text-white"
+                    className="border-border bg-background text-foreground"
                   />
                 </Field>
                 <Field label="End date">
@@ -356,7 +356,7 @@ export default function AdminAdvertisements() {
                     type="date"
                     value={form.end_date}
                     onChange={(event) => setForm((prev) => ({ ...prev, end_date: event.target.value }))}
-                    className="border-zinc-700 bg-zinc-950 text-white"
+                    className="border-border bg-background text-foreground"
                   />
                 </Field>
               </div>
@@ -368,7 +368,7 @@ export default function AdminAdvertisements() {
                     min="0"
                     value={form.priority}
                     onChange={(event) => setForm((prev) => ({ ...prev, priority: event.target.value }))}
-                    className="border-zinc-700 bg-zinc-950 text-white"
+                    className="border-border bg-background text-foreground"
                   />
                 </Field>
                 <Field label="Target city">
@@ -376,15 +376,15 @@ export default function AdminAdvertisements() {
                     value={form.target_city}
                     onChange={(event) => setForm((prev) => ({ ...prev, target_city: event.target.value }))}
                     placeholder="Optional"
-                    className="border-zinc-700 bg-zinc-950 text-white"
+                    className="border-border bg-background text-foreground"
                   />
                 </Field>
               </div>
 
-              <div className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2">
+              <div className="flex items-center justify-between rounded-lg border bg-background px-3 py-2">
                 <div>
-                  <p className="text-sm font-medium text-white">Active banner</p>
-                  <p className="text-xs text-zinc-500">Only active banners can appear on the home hero.</p>
+                  <p className="text-sm font-medium text-foreground">Active banner</p>
+                  <p className="text-xs text-muted-foreground">Only active banners can appear on the home hero.</p>
                 </div>
                 <Switch
                   checked={form.is_active}
@@ -392,7 +392,7 @@ export default function AdminAdvertisements() {
                 />
               </div>
 
-              <Button type="submit" disabled={isSaving} className="w-full bg-red-600 hover:bg-red-700">
+              <Button type="submit" disabled={isSaving} className="w-full bg-primary hover:bg-primary/90">
                 {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : form.id ? <Save className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}
                 {form.id ? "Update banner" : "Create banner"}
               </Button>
@@ -402,29 +402,29 @@ export default function AdminAdvertisements() {
           <section className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
               <div className="relative min-w-56 flex-1">
-                <Megaphone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                <Megaphone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search banners..."
-                  className="border-zinc-700 bg-zinc-900 pl-9 text-white placeholder:text-zinc-500"
+                  className="border-border bg-card pl-9 text-foreground placeholder:text-muted-foreground"
                 />
               </div>
-              <Badge className="bg-zinc-800 text-zinc-300">{bannerData?.count ?? 0} banners</Badge>
+              <Badge className="bg-muted text-foreground">{bannerData?.count ?? 0} banners</Badge>
             </div>
 
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900">
+            <div className="rounded-xl border bg-card">
               {loadingBanners ? (
                 <div className="flex items-center justify-center py-20">
-                  <Loader2 className="h-7 w-7 animate-spin text-red-500" />
+                  <Loader2 className="h-7 w-7 animate-spin text-primary" />
                 </div>
               ) : banners.length === 0 ? (
-                <div className="flex flex-col items-center justify-center gap-3 py-20 text-zinc-500">
+                <div className="flex flex-col items-center justify-center gap-3 py-20 text-muted-foreground">
                   <Megaphone className="h-10 w-10" />
                   <p>No promotional banners yet</p>
                 </div>
               ) : (
-                <div className="divide-y divide-zinc-800">
+                <div className="divide-y divide-border">
                   {banners.map((banner) => (
                     <BannerRow
                       key={banner.id}
@@ -449,7 +449,7 @@ export default function AdminAdvertisements() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-2">
-      <Label className="text-zinc-300">{label}</Label>
+      <Label className="text-foreground">{label}</Label>
       {children}
     </div>
   );
@@ -457,9 +457,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function Metric({ label, value }: { label: string; value: number }) {
   return (
-    <div className="min-w-24 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="text-lg font-semibold text-white">{value}</p>
+    <div className="min-w-24 rounded-lg border bg-card px-3 py-2">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-lg font-semibold text-foreground">{value}</p>
     </div>
   );
 }
@@ -480,11 +480,11 @@ function BannerRow({
 
   return (
     <article className="grid gap-4 p-4 md:grid-cols-[220px_1fr_auto]">
-      <div className="aspect-video overflow-hidden rounded-lg bg-zinc-950">
+      <div className="aspect-video overflow-hidden rounded-lg bg-background">
         {image ? (
           <img src={image} alt={banner.title} className="h-full w-full object-cover" />
         ) : (
-          <div className="flex h-full items-center justify-center text-zinc-700">
+          <div className="flex h-full items-center justify-center text-muted-foreground">
             <ImagePlus className="h-7 w-7" />
           </div>
         )}
@@ -494,22 +494,22 @@ function BannerRow({
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Badge className={state.className}>{state.label}</Badge>
-            <Badge variant="outline" className="border-zinc-700 text-zinc-400">
+            <Badge variant="outline" className="border-border text-muted-foreground">
               Priority {banner.priority}
             </Badge>
             {banner.movie_status === "UPCOMING" && (
-              <Badge className="bg-blue-900 text-blue-300">Upcoming</Badge>
+              <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300">Upcoming</Badge>
             )}
           </div>
-          <h3 className="truncate text-lg font-semibold text-white">{banner.title}</h3>
-          <p className="truncate text-sm text-zinc-400">{banner.subtitle || banner.movie_name}</p>
+          <h3 className="truncate text-lg font-semibold text-foreground">{banner.title}</h3>
+          <p className="truncate text-sm text-muted-foreground">{banner.subtitle || banner.movie_name}</p>
         </div>
 
-        <p className="line-clamp-2 text-sm text-zinc-500">
+        <p className="line-clamp-2 text-sm text-muted-foreground">
           {banner.description || `Promoting ${banner.movie_name}.`}
         </p>
 
-        <div className="flex flex-wrap gap-4 text-xs text-zinc-500">
+        <div className="flex flex-wrap gap-4 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1">
             <CalendarDays className="h-3.5 w-3.5" />
             {banner.start_date} to {banner.end_date}
@@ -522,20 +522,20 @@ function BannerRow({
       </div>
 
       <div className="flex items-center justify-end gap-1 md:flex-col md:items-end md:justify-start">
-        <Button asChild variant="ghost" size="icon" className="text-zinc-500 hover:text-white">
+        <Button asChild variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground">
           <Link href={`/movie/${banner.movie}`}>
             <Eye className="h-4 w-4" />
             <span className="sr-only">Preview movie</span>
           </Link>
         </Button>
-        <Button variant="ghost" size="icon" className="text-zinc-500 hover:text-blue-400" onClick={onEdit}>
+        <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400" onClick={onEdit}>
           <Edit className="h-4 w-4" />
           <span className="sr-only">Edit banner</span>
         </Button>
         <Button
           variant="ghost"
           size="icon"
-          className="text-zinc-500 hover:text-red-400"
+          className="text-muted-foreground hover:text-destructive"
           onClick={onDelete}
           disabled={deleting}
         >

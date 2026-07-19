@@ -9,13 +9,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const ACTION_COLORS: Record<string, string> = {
-  CREATE: "bg-green-900 text-green-300",
-  UPDATE: "bg-blue-900 text-blue-300",
-  DELETE: "bg-red-900 text-red-300",
-  APPROVE: "bg-emerald-900 text-emerald-300",
-  REJECT: "bg-orange-900 text-orange-300",
-  PUBLISH: "bg-purple-900 text-purple-300",
-  LOGIN: "bg-zinc-800 text-zinc-300",
+  CREATE: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+  UPDATE: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
+  DELETE: "bg-destructive/10 text-destructive",
+  APPROVE: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300",
+  REJECT: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-300",
+  PUBLISH: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-300",
+  LOGIN: "bg-muted text-foreground",
 };
 
 function StatCard({
@@ -28,18 +28,18 @@ function StatCard({
   alert?: boolean;
 }) {
   return (
-    <Card className={`border-zinc-800 bg-zinc-900 ${alert ? "border-orange-700/50" : ""}`}>
+    <Card className={`border-border bg-card ${alert ? "border-orange-300 dark:border-orange-700/50" : ""}`}>
       <CardContent className="flex items-center gap-4 p-5">
         <div
           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${
-            alert ? "bg-orange-900/40 text-orange-400" : accent ? "bg-red-600/20 text-red-400" : "bg-zinc-800 text-zinc-400"
+            alert ? "bg-orange-100 text-orange-600 dark:bg-orange-900/40 dark:text-orange-400" : accent ? "bg-primary/15 text-primary" : "bg-muted text-muted-foreground"
           }`}
         >
           {icon}
         </div>
         <div>
-          <p className="text-sm text-zinc-500">{label}</p>
-          <p className={`text-2xl font-bold ${alert ? "text-orange-400" : "text-white"}`}>
+          <p className="text-sm text-muted-foreground">{label}</p>
+          <p className={`text-2xl font-bold ${alert ? "text-orange-600 dark:text-orange-400" : "text-foreground"}`}>
             {value}
           </p>
         </div>
@@ -52,21 +52,21 @@ function DashboardContent({ stats }: { stats: DashboardStats }) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-        <p className="text-sm text-zinc-500">MuvMandu Movie Admin Panel overview</p>
+        <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+        <p className="text-sm text-muted-foreground">MuvMandu Movie Admin Panel overview</p>
       </div>
 
       {/* Alert row */}
       {(stats.pending_haller_applications > 0 || stats.pending_hall_approvals > 0) && (
         <div className="flex flex-wrap gap-3">
           {stats.pending_haller_applications > 0 && (
-            <div className="flex items-center gap-2 rounded-lg border border-orange-700/40 bg-orange-900/20 px-4 py-2 text-sm text-orange-300">
+            <div className="flex items-center gap-2 rounded-lg border border-orange-300 bg-orange-50 px-4 py-2 text-sm text-orange-700 dark:border-orange-700/40 dark:bg-orange-900/20 dark:text-orange-300">
               <AlertCircle className="h-4 w-4" />
               {stats.pending_haller_applications} pending haller application(s) need review
             </div>
           )}
           {stats.pending_hall_approvals > 0 && (
-            <div className="flex items-center gap-2 rounded-lg border border-orange-700/40 bg-orange-900/20 px-4 py-2 text-sm text-orange-300">
+            <div className="flex items-center gap-2 rounded-lg border border-orange-300 bg-orange-50 px-4 py-2 text-sm text-orange-700 dark:border-orange-700/40 dark:bg-orange-900/20 dark:text-orange-300">
               <AlertCircle className="h-4 w-4" />
               {stats.pending_hall_approvals} pending hall approval(s) need review
             </div>
@@ -94,42 +94,42 @@ function DashboardContent({ stats }: { stats: DashboardStats }) {
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Top movie */}
         {stats.top_movie && (
-          <Card className="border-zinc-800 bg-zinc-900">
+          <Card className="border-border bg-card">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium text-zinc-400">
-                <TrendingUp className="mr-2 inline h-4 w-4 text-red-500" />
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                <TrendingUp className="mr-2 inline h-4 w-4 text-primary" />
                 Top Movie by Popularity
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-lg font-semibold text-white">{stats.top_movie.title}</p>
+              <p className="text-lg font-semibold text-foreground">{stats.top_movie.title}</p>
             </CardContent>
           </Card>
         )}
 
         {/* Recent activity */}
-        <Card className="border-zinc-800 bg-zinc-900">
+        <Card className="border-border bg-card">
           <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium text-zinc-400">
-              <Activity className="mr-2 inline h-4 w-4 text-red-500" />
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              <Activity className="mr-2 inline h-4 w-4 text-primary" />
               Recent Activity
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
             {stats.recent_activities.length === 0 && (
-              <p className="text-sm text-zinc-600">No recent activity</p>
+              <p className="text-sm text-muted-foreground">No recent activity</p>
             )}
             {stats.recent_activities.slice(0, 6).map((log) => (
               <div key={log.id} className="flex items-center gap-3 text-sm">
                 <Badge
-                  className={`shrink-0 text-xs ${ACTION_COLORS[log.action_type] ?? "bg-zinc-800 text-zinc-400"}`}
+                  className={`shrink-0 text-xs ${ACTION_COLORS[log.action_type] ?? "bg-muted text-muted-foreground"}`}
                 >
                   {log.action_type}
                 </Badge>
-                <span className="flex-1 truncate text-zinc-300">
+                <span className="flex-1 truncate text-foreground">
                   {log.admin_name} — {log.object_name ?? log.module_name}
                 </span>
-                <span className="text-xs text-zinc-600">
+                <span className="text-xs text-muted-foreground">
                   {new Date(log.created_at).toLocaleDateString()}
                 </span>
               </div>
@@ -152,11 +152,11 @@ export default function MovieAdminDashboard() {
     <AdminLayout>
       {isLoading && (
         <div className="flex items-center justify-center py-20">
-          <Loader2 className="h-8 w-8 animate-spin text-red-500" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </div>
       )}
       {error && (
-        <div className="rounded-lg border border-red-800 bg-red-950 p-4 text-red-400">
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-destructive">
           Failed to load dashboard stats. Make sure the backend is running.
         </div>
       )}

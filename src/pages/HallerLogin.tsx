@@ -105,7 +105,12 @@ export default function HallerLogin() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="haller-password">Password</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="haller-password">Password</Label>
+              <Link href="/haller/forgot-password" className="text-xs font-medium text-primary hover:underline">
+                Forgot password?
+              </Link>
+            </div>
             <Input
               id="haller-password"
               type="password"

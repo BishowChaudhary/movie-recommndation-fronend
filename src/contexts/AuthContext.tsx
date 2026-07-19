@@ -81,20 +81,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     try {
       setError(null);
       setIsLoading(true);
-      console.log("[AuthContext] Starting login for:", email);
-      
+
       const response = await authAPI.login(email, password);
-      console.log("[AuthContext] Login response received:", response.user.email);
-      
-      // Create userData and set state
       const userData = toAuthUser(response.user);
       setUser(userData);
-      
-      console.log("[AuthContext] User state updated, auth complete");
       return userData;
     } catch (err) {
       const message = extractApiErrorMessage(err);
-      console.error("[AuthContext] Login error:", message);
 
       // Don't surface error UI for the email-verification flow — Login.tsx redirects silently
       const respData = (err as { response?: { data?: { code?: string; detail?: { code?: string } } } })?.response?.data;

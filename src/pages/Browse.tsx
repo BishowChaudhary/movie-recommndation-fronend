@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Layout } from "@/components/layout/Layout";
 import { useMovies, useSearch } from "@/hooks/useMovies";
 import { MovieGrid } from "@/components/movies/MovieGrid";
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Seo } from "@/components/Seo";
+import { catalogAPI, interactionsAPI } from "@/services/api";
 
 const GENRES = ["Action", "Comedy", "Drama", "Romance", "Thriller", "War", "Political"];
 const DECADES = ["60s", "70s", "80s", "90s", "2000s", "2010s", "2020s"];
@@ -35,6 +37,22 @@ export default function Browse() {
 
   const { data: searchResults, isLoading: searching } = useSearch(debouncedSearch);
   const { data: movies, isLoading: loading } = useMovies({ sort });
+  const { data: catalogGenres } = useQuery({
+    queryKey: ["genres"],
+    queryFn: catalogAPI.genres,
+    staleTime: 5 * 60_000,
+  });
+  const genreIdByName = useMemo(() => {
+    const map = new Map<string, number>();
+    (catalogGenres || []).forEach((g) => map.set(g.name.toLowerCase(), g.id));
+    return map;
+  }, [catalogGenres]);
+
+  const handleGenreChange = (value: string) => {
+    setGenre(value);
+    const genreId = genreIdByName.get(value.toLowerCase());
+    if (genreId) interactionsAPI.recordGenreClick(genreId);
+  };
 
   const displayMovies = debouncedSearch ? searchResults : movies;
 
@@ -68,7 +86,7 @@ export default function Browse() {
             </div>
             
             <div className="flex gap-2">
-              <Select value={genre} onValueChange={setGenre}>
+              <Select value={genre} onValueChange={handleGenreChange}>
                 <SelectTrigger className="w-[130px]">
                   <SelectValue placeholder="Genre" />
                 </SelectTrigger>
@@ -113,7 +131,7 @@ export default function Browse() {
             ))}
           </div>
         ) : (
-          <MovieGrid movies={filteredMovies || []} />
+          <MovieGrid movies={filteredMovies || []} source={debouncedSearch ? "search" : "homepage"} />
         )}
       </div>
     </Layout>

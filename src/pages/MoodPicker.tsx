@@ -168,7 +168,7 @@ export default function MoodPicker() {
               <h2 className="font-serif text-2xl font-bold">{movies.length} matches</h2>
               {isFetching && <Loader2 className="h-5 w-5 animate-spin text-primary" />}
             </div>
-            <MovieGrid movies={movies} />
+            <MovieGrid movies={movies} source="genre_page" />
           </section>
         ) : (
           <div className="rounded-md border border-dashed bg-muted/20 p-8 text-center">

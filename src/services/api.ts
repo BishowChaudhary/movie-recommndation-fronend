@@ -1,6 +1,6 @@
 import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
+const API_BASE_URL = import.meta.env.VITE_API_URL || `http://${window.location.hostname}:8000/api/v1`;
 const API_ERROR_LOG_KEY = "muvmandu_api_error_logs";
 export const API_ERROR_LOG_EVENT = "muvmandu-api-error-log";
 const API_ORIGIN = API_BASE_URL.replace(/\/api\/v\d+\/?$/, "");
@@ -19,11 +19,6 @@ const HALLER_STORAGE_KEYS = {
   accessExpiresAt: "haller_access_token_expires_at",
   refreshExpiresAt: "haller_refresh_token_expires_at",
 } as const;
-const LEGACY_AUTH_STORAGE_KEYS = [
-  AUTH_STORAGE_KEYS.access,
-  AUTH_STORAGE_KEYS.refresh,
-  AUTH_STORAGE_KEYS.user,
-] as const;
 
 type RequestConfigWithMetadata = InternalAxiosRequestConfig & {
   metadata?: { startedAt: number };
@@ -455,6 +450,7 @@ export interface ApiAdvertisement {
   start_date: string;
   end_date: string;
   priority: number;
+  haller_owner?: number | null;
   total_impressions: number;
   total_clicks: number;
   ctr: number;
@@ -481,18 +477,11 @@ const hallerClient: AxiosInstance = axios.create({
 const getAuthStorage = (): Storage | null => {
   if (typeof window === "undefined") return null;
   try {
-    return window.sessionStorage;
+    // localStorage (not sessionStorage) so a session survives closing the tab —
+    // matches how the admin auth client already persists its tokens.
+    return window.localStorage;
   } catch {
     return null;
-  }
-};
-
-const clearLegacyAuthStorage = () => {
-  if (typeof window === "undefined") return;
-  try {
-    LEGACY_AUTH_STORAGE_KEYS.forEach((key) => window.localStorage.removeItem(key));
-  } catch {
-    // localStorage may be unavailable in private / restricted browser modes.
   }
 };
 
@@ -533,7 +522,6 @@ const setTokenExpiry = (storage: Storage, key: string, token: string) => {
 export const clearStoredAuth = () => {
   const storage = getAuthStorage();
   Object.values(AUTH_STORAGE_KEYS).forEach((key) => storage?.removeItem(key));
-  clearLegacyAuthStorage();
 };
 
 const storeAuth = (access: string, refresh: string, user: AuthUserResponse) => {
@@ -545,7 +533,6 @@ const storeAuth = (access: string, refresh: string, user: AuthUserResponse) => {
   storage.setItem(AUTH_STORAGE_KEYS.user, JSON.stringify(user));
   setTokenExpiry(storage, AUTH_STORAGE_KEYS.accessExpiresAt, access);
   setTokenExpiry(storage, AUTH_STORAGE_KEYS.refreshExpiresAt, refresh);
-  clearLegacyAuthStorage();
 };
 
 const updateStoredTokens = (access: string, refresh?: string) => {
@@ -559,14 +546,12 @@ const updateStoredTokens = (access: string, refresh?: string) => {
     storage.setItem(AUTH_STORAGE_KEYS.refresh, refresh);
     setTokenExpiry(storage, AUTH_STORAGE_KEYS.refreshExpiresAt, refresh);
   }
-  clearLegacyAuthStorage();
 };
 
 export const updateStoredAuthUser = (user: AuthUserResponse) => {
   const storage = getAuthStorage();
   if (!storage) return;
   storage.setItem(AUTH_STORAGE_KEYS.user, JSON.stringify(user));
-  clearLegacyAuthStorage();
 };
 
 const getStoredRefreshToken = (): string | null => {
@@ -869,15 +854,54 @@ hallerClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   return config;
 });
 
+const redirectToHallerLogin = () => {
+  clearStoredHallerAuth();
+  if (typeof window !== "undefined" && !window.location.pathname.includes("/haller/login")) {
+    window.location.href = "/haller/login";
+  }
+};
+
 hallerClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
-    if (error.response?.status === 401) {
-      clearStoredHallerAuth();
-      if (typeof window !== "undefined" && !window.location.pathname.includes("/haller/login")) {
-        window.location.href = "/haller/login";
+  async (error: AxiosError) => {
+    const originalRequest = error.config as RequestConfigWithMetadata | undefined;
+    const requestUrl = originalRequest?.url || "";
+    const isHallerAuthFlowRequest = [
+      "/haller/auth/login/",
+      "/haller/auth/register/",
+      "/haller/auth/email-otp/",
+      "/haller/auth/password-reset/",
+    ].some((path) => requestUrl.includes(path));
+
+    if (
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      !requestUrl.includes("/haller/auth/token/refresh/") &&
+      !isHallerAuthFlowRequest
+    ) {
+      originalRequest._retry = true;
+
+      try {
+        const refreshToken = getStoredHallerRefreshToken();
+        if (!refreshToken) {
+          redirectToHallerLogin();
+          return Promise.reject(error);
+        }
+
+        const refreshResponse = await axios.post<HallerLoginResponse>(
+          `${API_BASE_URL}/haller/auth/token/refresh/`,
+          { refresh: refreshToken },
+        );
+        storeHallerAuth(refreshResponse.data);
+        originalRequest.headers.Authorization = `Bearer ${refreshResponse.data.access}`;
+        return hallerClient(originalRequest);
+      } catch (refreshError) {
+        redirectToHallerLogin();
+        return Promise.reject(refreshError);
       }
     }
+
     logApiError(error);
     return Promise.reject(error);
   },
@@ -1004,6 +1028,34 @@ export const hallerAuthAPI = {
     return response.data;
   },
 
+  refresh: async (refreshToken: string): Promise<HallerLoginResponse> => {
+    const response = await hallerClient.post<HallerLoginResponse>("/haller/auth/token/refresh/", {
+      refresh: refreshToken,
+    });
+    storeHallerAuth(response.data);
+    return response.data;
+  },
+
+  requestPasswordReset: async (email: string): Promise<{ message: string }> => {
+    const response = await hallerClient.post<{ message: string }>("/haller/auth/password-reset/", { email });
+    return response.data;
+  },
+
+  confirmPasswordReset: async (
+    email: string,
+    otp: string,
+    newPassword: string,
+    passwordConfirm: string,
+  ): Promise<{ message: string }> => {
+    const response = await hallerClient.post<{ message: string }>("/haller/auth/password-reset/confirm/", {
+      email,
+      otp,
+      new_password: newPassword,
+      password_confirm: passwordConfirm,
+    });
+    return response.data;
+  },
+
   logout: async (): Promise<void> => {
     const refresh = getStoredHallerRefreshToken();
     try {
@@ -1087,6 +1139,16 @@ export const catalogAPI = {
   createMovie: async (payload: MovieCreatePayload): Promise<ApiMovie> => {
     const response = await apiClient.post<ApiMovie>("/movies/", payload);
     return response.data;
+  },
+};
+
+export const interactionsAPI = {
+  recordGenreClick: async (genreId: number | string): Promise<void> => {
+    try {
+      await apiClient.post("/interactions/genre-click/", { genre_id: genreId });
+    } catch {
+      // Click tracking is best-effort; never block the UI.
+    }
   },
 };
 
@@ -1269,12 +1331,12 @@ export const reviewsAPI = {
     return unwrapResults(response.data);
   },
 
-  create: async (payload: { movie: number; rating: number; comment?: string }): Promise<ReviewItem> => {
+  create: async (payload: { movie: number; rating: number; title?: string; comment?: string }): Promise<ReviewItem> => {
     const response = await apiClient.post<ReviewItem>("/reviews/", payload);
     return response.data;
   },
 
-  update: async (id: number, payload: { rating: number; comment?: string }): Promise<ReviewItem> => {
+  update: async (id: number, payload: { rating: number; title?: string; comment?: string }): Promise<ReviewItem> => {
     const response = await apiClient.patch<ReviewItem>(`/reviews/${id}/`, payload);
     return response.data;
   },
@@ -1425,6 +1487,33 @@ export const hallerAPI = {
 
   deleteShowtime: async (id: number): Promise<void> => {
     await hallerClient.delete(`/hall-owner/showtimes/${id}/`);
+  },
+};
+
+export const hallerAdvertisementsAPI = {
+  list: async (): Promise<ApiAdvertisement[]> => {
+    const response = await hallerClient.get<PaginatedResponse<ApiAdvertisement> | ApiAdvertisement[]>(
+      "/hall-owner/advertisements/",
+    );
+    return unwrapResults(response.data);
+  },
+
+  create: async (data: FormData): Promise<ApiAdvertisement> => {
+    const response = await hallerClient.post<ApiAdvertisement>("/hall-owner/advertisements/", data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data;
+  },
+
+  update: async (id: number, data: FormData): Promise<ApiAdvertisement> => {
+    const response = await hallerClient.patch<ApiAdvertisement>(`/hall-owner/advertisements/${id}/`, data, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data;
+  },
+
+  delete: async (id: number): Promise<void> => {
+    await hallerClient.delete(`/hall-owner/advertisements/${id}/`);
   },
 };
 

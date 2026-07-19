@@ -45,16 +45,16 @@ function StepIndicator({ step, total }: { step: number; total: number }) {
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-colors ${
               i < step
-                ? "bg-red-600 text-white"
+                ? "bg-primary text-primary-foreground"
                 : i === step
-                ? "border-2 border-red-600 text-red-400"
-                : "bg-zinc-800 text-zinc-500"
+                ? "border-2 border-primary text-primary"
+                : "bg-muted text-muted-foreground"
             }`}
           >
             {i < step ? <Check className="h-4 w-4" /> : i + 1}
           </div>
           {i < total - 1 && (
-            <div className={`h-0.5 w-8 ${i < step ? "bg-red-600" : "bg-zinc-800"}`} />
+            <div className={`h-0.5 w-8 ${i < step ? "bg-primary" : "bg-muted"}`} />
           )}
         </div>
       ))}
@@ -76,7 +76,7 @@ function MultiSelect({
         {selected.map((id) => {
           const opt = options.find((o) => o.id === id);
           return opt ? (
-            <Badge key={id} className="bg-red-900 text-red-200 gap-1">
+            <Badge key={id} className="bg-primary/15 text-primary gap-1">
               {opt.name}
               <button onClick={() => onChange(selected.filter((s) => s !== id))}>
                 <X className="h-3 w-3" />
@@ -93,7 +93,7 @@ function MultiSelect({
               key={opt.id}
               type="button"
               onClick={() => onChange([...selected, opt.id])}
-              className="rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1 text-xs text-zinc-300 transition-colors hover:border-red-600 hover:text-white"
+              className="rounded-md border bg-muted px-3 py-1 text-xs text-foreground transition-colors hover:border-primary hover:text-foreground"
             >
               <Plus className="mr-1 inline h-3 w-3" />
               {opt.name}
@@ -101,7 +101,7 @@ function MultiSelect({
           ))}
       </div>
       {options.length === 0 && (
-        <p className="text-xs text-zinc-600">{placeholder ?? "No options available"}</p>
+        <p className="text-xs text-muted-foreground">{placeholder ?? "No options available"}</p>
       )}
     </div>
   );
@@ -236,44 +236,44 @@ export default function MovieForm() {
       case 0: return (
         <div className="grid gap-5 md:grid-cols-2">
           <div className="md:col-span-2 space-y-2">
-            <Label className="text-zinc-300">Movie Name (Nepali) *</Label>
+            <Label className="text-foreground">Movie Name (Nepali) *</Label>
             <Input value={form.name} onChange={(e) => set("name", e.target.value)}
-              className="border-zinc-700 bg-zinc-800 text-white" placeholder="Pashupati Prasad" required />
+              className="border-border bg-muted text-foreground" placeholder="Pashupati Prasad" required />
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">Nepali Title (optional)</Label>
+            <Label className="text-foreground">Nepali Title (optional)</Label>
             <Input value={form.title_nepali} onChange={(e) => set("title_nepali", e.target.value)}
-              className="border-zinc-700 bg-zinc-800 text-white" placeholder="पशुपति प्रसाद" />
+              className="border-border bg-muted text-foreground" placeholder="पशुपति प्रसाद" />
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">English Title (optional)</Label>
+            <Label className="text-foreground">English Title (optional)</Label>
             <Input value={form.title_english} onChange={(e) => set("title_english", e.target.value)}
-              className="border-zinc-700 bg-zinc-800 text-white" placeholder="Pashupati Prasad" />
+              className="border-border bg-muted text-foreground" placeholder="Pashupati Prasad" />
           </div>
           <div className="md:col-span-2 space-y-2">
-            <Label className="text-zinc-300">Short Description</Label>
+            <Label className="text-foreground">Short Description</Label>
             <Input value={form.short_description} onChange={(e) => set("short_description", e.target.value)}
-              className="border-zinc-700 bg-zinc-800 text-white" maxLength={500} />
+              className="border-border bg-muted text-foreground" maxLength={500} />
           </div>
           <div className="md:col-span-2 space-y-2">
-            <Label className="text-zinc-300">Full Description *</Label>
+            <Label className="text-foreground">Full Description *</Label>
             <Textarea rows={4} value={form.description} onChange={(e) => set("description", e.target.value)}
-              className="border-zinc-700 bg-zinc-800 text-white" />
+              className="border-border bg-muted text-foreground" />
           </div>
           <div className="md:col-span-2 space-y-2">
-            <Label className="text-zinc-300">Story Summary</Label>
+            <Label className="text-foreground">Story Summary</Label>
             <Textarea rows={3} value={form.story_summary} onChange={(e) => set("story_summary", e.target.value)}
-              className="border-zinc-700 bg-zinc-800 text-white" />
+              className="border-border bg-muted text-foreground" />
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">Main Message / Moral</Label>
+            <Label className="text-foreground">Main Message / Moral</Label>
             <Input value={form.main_message} onChange={(e) => set("main_message", e.target.value)}
-              className="border-zinc-700 bg-zinc-800 text-white" placeholder="Poverty, dignity, family..." />
+              className="border-border bg-muted text-foreground" placeholder="Poverty, dignity, family..." />
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">Theme</Label>
+            <Label className="text-foreground">Theme</Label>
             <Input value={form.theme} onChange={(e) => set("theme", e.target.value)}
-              className="border-zinc-700 bg-zinc-800 text-white" placeholder="Social realism" />
+              className="border-border bg-muted text-foreground" placeholder="Social realism" />
           </div>
         </div>
       );
@@ -282,12 +282,12 @@ export default function MovieForm() {
         <div className="space-y-6">
           <div className="grid gap-5 md:grid-cols-3">
             <div className="space-y-2">
-              <Label className="text-zinc-300">Movie Type</Label>
+              <Label className="text-foreground">Movie Type</Label>
               <Select value={form.movie_type_id} onValueChange={(v) => set("movie_type_id", v)}>
-                <SelectTrigger className="border-zinc-700 bg-zinc-800 text-white">
+                <SelectTrigger className="border-border bg-muted text-foreground">
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
-                <SelectContent className="border-zinc-700 bg-zinc-900">
+                <SelectContent className="border-border bg-card">
                   {movieTypes.map((t) => (
                     <SelectItem key={t.id} value={String(t.id)}>{t.name}</SelectItem>
                   ))}
@@ -295,12 +295,12 @@ export default function MovieForm() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-zinc-300">Language *</Label>
+              <Label className="text-foreground">Language *</Label>
               <Select value={form.language} onValueChange={(v) => set("language", v)}>
-                <SelectTrigger className="border-zinc-700 bg-zinc-800 text-white">
+                <SelectTrigger className="border-border bg-muted text-foreground">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-zinc-700 bg-zinc-900">
+                <SelectContent className="border-border bg-card">
                   {languages.length > 0
                     ? languages.map((l) => <SelectItem key={l.id} value={l.name}>{l.name}</SelectItem>)
                     : ["Nepali", "Newari", "Maithili", "Hindi", "English"].map((l) => (
@@ -310,12 +310,12 @@ export default function MovieForm() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-zinc-300">Status</Label>
+              <Label className="text-foreground">Status</Label>
               <Select value={form.status} onValueChange={(v) => set("status", v)}>
-                <SelectTrigger className="border-zinc-700 bg-zinc-800 text-white">
+                <SelectTrigger className="border-border bg-muted text-foreground">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-zinc-700 bg-zinc-900">
+                <SelectContent className="border-border bg-card">
                   {["DRAFT","UPCOMING","NOW_SHOWING","RELEASED","ARCHIVED"].map((s) => (
                     <SelectItem key={s} value={s}>{s}</SelectItem>
                   ))}
@@ -323,24 +323,24 @@ export default function MovieForm() {
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-zinc-300">Release Date *</Label>
+              <Label className="text-foreground">Release Date *</Label>
               <Input type="date" value={form.release_date} onChange={(e) => set("release_date", e.target.value)}
-                className="border-zinc-700 bg-zinc-800 text-white" />
+                className="border-border bg-muted text-foreground" />
             </div>
             <div className="space-y-2">
-              <Label className="text-zinc-300">Runtime (minutes)</Label>
+              <Label className="text-foreground">Runtime (minutes)</Label>
               <Input type="number" value={form.runtime_minutes} onChange={(e) => set("runtime_minutes", e.target.value)}
-                className="border-zinc-700 bg-zinc-800 text-white" min={1} />
+                className="border-border bg-muted text-foreground" min={1} />
             </div>
             <div className="space-y-2">
-              <Label className="text-zinc-300">Country</Label>
+              <Label className="text-foreground">Country</Label>
               <Input value={form.country} onChange={(e) => set("country", e.target.value)}
-                className="border-zinc-700 bg-zinc-800 text-white" />
+                className="border-border bg-muted text-foreground" />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label className="text-zinc-300">Genres</Label>
+            <Label className="text-foreground">Genres</Label>
             <MultiSelect
               options={genres}
               selected={form.genre_ids}
@@ -349,7 +349,7 @@ export default function MovieForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">Categories</Label>
+            <Label className="text-foreground">Categories</Label>
             <MultiSelect
               options={categories}
               selected={form.category_ids}
@@ -357,7 +357,7 @@ export default function MovieForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">Moods</Label>
+            <Label className="text-foreground">Moods</Label>
             <MultiSelect
               options={moods}
               selected={form.mood_ids}
@@ -370,7 +370,7 @@ export default function MovieForm() {
       case 2: return (
         <div className="space-y-6">
           <div className="space-y-2">
-            <Label className="text-zinc-300">Directors</Label>
+            <Label className="text-foreground">Directors</Label>
             <MultiSelect
               options={directors}
               selected={form.director_ids}
@@ -379,16 +379,16 @@ export default function MovieForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">Producers</Label>
+            <Label className="text-foreground">Producers</Label>
             <MultiSelect options={producers} selected={form.producer_ids}
               onChange={(ids) => set("producer_ids", ids)} />
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">Writers</Label>
+            <Label className="text-foreground">Writers</Label>
             <MultiSelect options={writers} selected={form.writer_ids}
               onChange={(ids) => set("writer_ids", ids)} />
           </div>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted-foreground">
             Cast members with character roles can be added after saving the movie from the movie detail page.
           </p>
         </div>
@@ -396,21 +396,21 @@ export default function MovieForm() {
 
       case 3: return (
         <div className="space-y-5">
-          <div className="rounded-lg border border-zinc-800 bg-zinc-800/50 p-4">
-            <p className="mb-3 text-sm font-medium text-zinc-300">Add YouTube Trailer</p>
+          <div className="rounded-lg border bg-muted/50 p-4">
+            <p className="mb-3 text-sm font-medium text-foreground">Add YouTube Trailer</p>
             <div className="grid gap-3 md:grid-cols-2">
               <div className="space-y-2">
-                <Label className="text-zinc-400">YouTube URL</Label>
+                <Label className="text-muted-foreground">YouTube URL</Label>
                 <Input value={form.trailer_youtube_url}
                   onChange={(e) => set("trailer_youtube_url", e.target.value)}
-                  className="border-zinc-700 bg-zinc-900 text-white"
+                  className="border-border bg-card text-foreground"
                   placeholder="https://www.youtube.com/watch?v=..." />
               </div>
               <div className="space-y-2">
-                <Label className="text-zinc-400">Trailer Title</Label>
+                <Label className="text-muted-foreground">Trailer Title</Label>
                 <Input value={form.trailer_title}
                   onChange={(e) => set("trailer_title", e.target.value)}
-                  className="border-zinc-700 bg-zinc-900 text-white"
+                  className="border-border bg-card text-foreground"
                   placeholder="Official Trailer" />
               </div>
             </div>
@@ -425,7 +425,7 @@ export default function MovieForm() {
               </div>
             )}
           </div>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted-foreground">
             Poster and cover images can be uploaded after saving via the edit page.
           </p>
         </div>
@@ -440,10 +440,10 @@ export default function MovieForm() {
               ["is_recommended", "Recommended", "Include in recommendation engine"],
               ["is_active", "Active / Published", "Visible to users"],
             ] as const).map(([key, label, desc]) => (
-              <div key={key} className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-800/50 px-4 py-3">
+              <div key={key} className="flex items-center justify-between rounded-lg border bg-muted/50 px-4 py-3">
                 <div>
-                  <p className="text-sm font-medium text-white">{label}</p>
-                  <p className="text-xs text-zinc-500">{desc}</p>
+                  <p className="text-sm font-medium text-foreground">{label}</p>
+                  <p className="text-xs text-muted-foreground">{desc}</p>
                 </div>
                 <Switch
                   checked={form[key] as boolean}
@@ -453,26 +453,26 @@ export default function MovieForm() {
             ))}
           </div>
           <div className="space-y-2">
-            <Label className="text-zinc-300">Priority Score (boost)</Label>
+            <Label className="text-foreground">Priority Score (boost)</Label>
             <Input type="number" value={form.priority_score} onChange={(e) => set("priority_score", e.target.value)}
-              className="w-40 border-zinc-700 bg-zinc-800 text-white" min={0} max={100} step={1} />
+              className="w-40 border-border bg-muted text-foreground" min={0} max={100} step={1} />
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label className="text-zinc-300">Meta Title</Label>
+              <Label className="text-foreground">Meta Title</Label>
               <Input value={form.meta_title} onChange={(e) => set("meta_title", e.target.value)}
-                className="border-zinc-700 bg-zinc-800 text-white" />
+                className="border-border bg-muted text-foreground" />
             </div>
             <div className="space-y-2">
-              <Label className="text-zinc-300">Keywords</Label>
+              <Label className="text-foreground">Keywords</Label>
               <Input value={form.keywords} onChange={(e) => set("keywords", e.target.value)}
-                className="border-zinc-700 bg-zinc-800 text-white" placeholder="comedy, nepali, family" />
+                className="border-border bg-muted text-foreground" placeholder="comedy, nepali, family" />
             </div>
             <div className="md:col-span-2 space-y-2">
-              <Label className="text-zinc-300">Meta Description</Label>
+              <Label className="text-foreground">Meta Description</Label>
               <Textarea rows={2} value={form.meta_description}
                 onChange={(e) => set("meta_description", e.target.value)}
-                className="border-zinc-700 bg-zinc-800 text-white" />
+                className="border-border bg-muted text-foreground" />
             </div>
           </div>
         </div>
@@ -480,8 +480,8 @@ export default function MovieForm() {
 
       case 5: return (
         <div className="space-y-4 text-sm">
-          <h3 className="font-semibold text-white">Review before saving</h3>
-          <div className="grid gap-3 rounded-lg border border-zinc-800 bg-zinc-800/50 p-4 md:grid-cols-2">
+          <h3 className="font-semibold text-foreground">Review before saving</h3>
+          <div className="grid gap-3 rounded-lg border bg-muted/50 p-4 md:grid-cols-2">
             <Field label="Movie Name" value={form.name} />
             <Field label="Language" value={form.language} />
             <Field label="Release Date" value={form.release_date} />
@@ -491,7 +491,7 @@ export default function MovieForm() {
             <Field label="Genres" value={`${form.genre_ids.length} selected`} />
             <Field label="Directors" value={`${form.director_ids.length} selected`} />
           </div>
-          <p className="text-zinc-500">
+          <p className="text-muted-foreground">
             {isEdit ? "Click Save to update the movie." : "Click Save to create the movie. You can add cast, poster, and more from the edit page."}
           </p>
         </div>
@@ -506,24 +506,24 @@ export default function MovieForm() {
       <div className="mx-auto max-w-3xl space-y-6">
         {/* Header */}
         <div>
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="text-2xl font-bold text-foreground">
             {isEdit ? `Edit Movie — ${existingMovie?.name ?? ""}` : "Add New Movie"}
           </h1>
-          <p className="text-sm text-zinc-500">{STEPS[step]}</p>
+          <p className="text-sm text-muted-foreground">{STEPS[step]}</p>
         </div>
 
         {/* Step indicator */}
         <div className="overflow-x-auto">
           <StepIndicator step={step} total={STEPS.length} />
         </div>
-        <div className="flex gap-2 text-xs text-zinc-500">
+        <div className="flex gap-2 text-xs text-muted-foreground">
           {STEPS.map((s, i) => (
-            <span key={i} className={i === step ? "text-white font-medium" : ""}>{i + 1}. {s}</span>
+            <span key={i} className={i === step ? "text-foreground font-medium" : ""}>{i + 1}. {s}</span>
           ))}
         </div>
 
         {/* Form card */}
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-6">
+        <div className="rounded-xl border bg-card p-6">
           {renderStep()}
         </div>
 
@@ -533,7 +533,7 @@ export default function MovieForm() {
             variant="outline"
             disabled={step === 0}
             onClick={() => setStep((s) => s - 1)}
-            className="border-zinc-700 bg-transparent text-zinc-300 hover:bg-zinc-800"
+            className="border-border bg-transparent text-foreground hover:bg-muted"
           >
             <ChevronLeft className="mr-2 h-4 w-4" /> Previous
           </Button>
@@ -542,7 +542,7 @@ export default function MovieForm() {
             {step < STEPS.length - 1 ? (
               <Button
                 onClick={() => setStep((s) => s + 1)}
-                className="bg-red-600 hover:bg-red-700"
+                className="bg-primary hover:bg-primary/90"
               >
                 Next <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
@@ -550,7 +550,7 @@ export default function MovieForm() {
               <Button
                 onClick={() => saveMutation.mutate()}
                 disabled={saveMutation.isPending || !form.name || !form.description}
-                className="bg-red-600 hover:bg-red-700"
+                className="bg-primary hover:bg-primary/90"
               >
                 {saveMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isEdit ? "Save Changes" : "Create Movie"}
@@ -566,8 +566,8 @@ export default function MovieForm() {
 function Field({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-zinc-500">{label}</p>
-      <p className="font-medium text-white">{value || "—"}</p>
+      <p className="text-muted-foreground">{label}</p>
+      <p className="font-medium text-foreground">{value || "—"}</p>
     </div>
   );
 }

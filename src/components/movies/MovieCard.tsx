@@ -4,12 +4,17 @@ import { Heart, Star, Plus, Check } from "lucide-react";
 import { useLibrary } from "@/hooks/useLibrary";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import { catalogAPI, MovieClickSource } from "@/services/api";
 
-export function MovieCard({ movie }: { movie: Movie }) {
+export function MovieCard({ movie, source = "unknown" }: { movie: Movie; source?: MovieClickSource }) {
   const { isFavorite, isInWatchlist, toggleFavorite, toggleWatchlist, favoritePending, watchlistPending } = useLibrary();
   const movieId = Number(movie.id);
   const inWatchlist = isInWatchlist(movieId);
   const favorited = isFavorite(movieId);
+
+  const handleCardClick = () => {
+    catalogAPI.recordMovieClick(movieId, source);
+  };
 
   const handleWatchlist = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -24,7 +29,7 @@ export function MovieCard({ movie }: { movie: Movie }) {
   };
 
   return (
-    <Link href={`/movie/${movie.id}`}>
+    <Link href={`/movie/${movie.id}`} onClick={handleCardClick}>
       <motion.div 
         className="group relative flex flex-col gap-2 cursor-pointer"
         whileHover={{ y: -4 }}

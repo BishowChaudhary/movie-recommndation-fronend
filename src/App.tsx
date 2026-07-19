@@ -23,13 +23,14 @@ import Register from "@/pages/Register";
 import Onboarding from "@/pages/Onboarding";
 import ForgotPassword from "@/pages/ForgotPassword";
 import ResetPassword from "@/pages/ResetPassword";
+import HallerForgotPassword from "@/pages/HallerForgotPassword";
 import VerifyEmail from "@/pages/VerifyEmail";
-import AdminDashboard from "@/pages/AdminDashboard";
 import HallerOverview from "@/pages/haller/Overview";
 import HallerApplication from "@/pages/haller/Application";
 import HallerHalls from "@/pages/haller/Halls";
 import HallerScreens from "@/pages/haller/Screens";
 import HallerShows from "@/pages/haller/Shows";
+import HallerAdvertisements from "@/pages/haller/Advertisements";
 import NotFound from "@/pages/not-found";
 
 // Movie Admin pages
@@ -79,9 +80,10 @@ function Router() {
         <ProtectedRoute><Profile /></ProtectedRoute>
       </Route>
       <Route path="/admin">
-        <ProtectedRoute><AdminDashboard /></ProtectedRoute>
+        <Redirect to="/movie-admin" />
       </Route>
       <Route path="/haller/login" component={HallerLogin} />
+      <Route path="/haller/forgot-password" component={HallerForgotPassword} />
       <Route path="/haller/application">
         <HallerGuard><HallerApplication /></HallerGuard>
       </Route>
@@ -93,6 +95,9 @@ function Router() {
       </Route>
       <Route path="/haller/shows">
         <HallerGuard><HallerShows /></HallerGuard>
+      </Route>
+      <Route path="/haller/advertisements">
+        <HallerGuard><HallerAdvertisements /></HallerGuard>
       </Route>
       <Route path="/haller">
         <HallerGuard><HallerOverview /></HallerGuard>
